@@ -4050,85 +4050,74 @@
       100% { transform: translateY(7px) scaleX(1.06); opacity: 1; }
     }
 
+    /* Stage 3: Burning (1 day left — natural fireplace orange/red, smaller tongues) */
     .dl-stage-burning {
-      border-color: rgba(239, 68, 68, 0.44);
-      background: linear-gradient(0deg, rgba(239, 68, 68, 0.14) 0%, rgba(249, 115, 22, 0.07) 42%, var(--surface) 100%);
-      box-shadow: 0 10px 28px -12px rgba(239, 68, 68, 0.48);
+      --flame-outer: #f97316;
+      --flame-mid: #ef4444;
+      --flame-core: #fde047;
+      border-color: rgba(249, 115, 22, 0.48);
+      background: linear-gradient(0deg, rgba(249, 115, 22, 0.14) 0%, rgba(239, 68, 68, 0.05) 45%, var(--surface) 100%);
+      box-shadow: 0 10px 26px -12px rgba(249, 115, 22, 0.50);
     }
 
-    .dl-stage-burning::after {
-      content: '';
-      position: absolute;
-      left: -8%;
-      right: -8%;
-      bottom: -14px;
-      height: 46px;
-      background:
-        radial-gradient(28px 34px at 14% 100%, rgba(249, 115, 22, 0.48), transparent 72%),
-        radial-gradient(34px 40px at 38% 100%, rgba(239, 68, 68, 0.46), transparent 72%),
-        radial-gradient(30px 36px at 64% 100%, rgba(249, 115, 22, 0.45), transparent 72%),
-        radial-gradient(28px 34px at 88% 100%, rgba(239, 68, 68, 0.44), transparent 72%);
-      filter: blur(5px);
-      animation: dlBurnFlicker 1.9s ease-in-out infinite alternate;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    @keyframes dlBurnFlicker {
-      0% { transform: translateY(4px) scaleY(0.92) skewX(-2deg); opacity: 0.72; }
-      50% { transform: translateY(-3px) scaleY(1.12) skewX(2deg); opacity: 1; }
-      100% { transform: translateY(1px) scaleY(1.02) skewX(-1deg); opacity: 0.85; }
-    }
-
+    /* Stage 4: Ultra-Burning (Today — bigger fireplace tongues in profile/custom color) */
     .dl-stage-ultra {
-      --flame: var(--dl-ultra-color, var(--accent));
-      border-color: var(--flame);
-      background: linear-gradient(0deg, color-mix(in srgb, var(--flame) 22%, var(--surface)) 0%, var(--surface) 78%);
-      box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--flame) 62%, transparent), inset 0 -18px 28px -18px color-mix(in srgb, var(--flame) 55%, transparent);
+      --flame-outer: var(--dl-ultra-color, var(--accent));
+      --flame-mid: color-mix(in srgb, var(--flame-outer) 78%, #ffffff);
+      --flame-core: color-mix(in srgb, var(--flame-outer) 32%, #ffffff);
+      border-color: var(--flame-outer);
+      background: linear-gradient(0deg, color-mix(in srgb, var(--flame-outer) 20%, var(--surface)) 0%, var(--surface) 78%);
+      box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--flame-outer) 62%, transparent), inset 0 -20px 30px -18px color-mix(in srgb, var(--flame-outer) 50%, transparent);
     }
 
-    .dl-ultra-flames {
+    .dl-hearth {
       position: absolute;
-      left: -6%;
-      right: -6%;
+      left: 0;
+      right: 0;
       bottom: -8px;
-      height: 76px;
+      height: 54px;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.92;
       overflow: hidden;
     }
 
-    .dl-ultra-flames svg {
-      width: 100%;
-      height: 100%;
-      display: block;
+    .dl-hearth.is-ultra {
+      height: 82px;
     }
 
-    .dl-flame-layer-1 {
-      fill: var(--dl-ultra-color, var(--accent));
-      opacity: 0.34;
-      transform-origin: center bottom;
-      animation: dlUltraSway1 1.55s ease-in-out infinite alternate;
+    .dl-hearth::before {
+      content: '';
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      bottom: -6px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, var(--flame-outer), transparent 72%);
+      opacity: 0.45;
+      filter: blur(6px);
     }
 
-    .dl-flame-layer-2 {
-      fill: var(--dl-ultra-color, var(--accent));
-      opacity: 0.22;
-      transform-origin: center bottom;
-      animation: dlUltraSway2 2.1s ease-in-out infinite alternate;
+    .dl-tongue {
+      position: absolute;
+      bottom: -4px;
+      left: var(--x, 50%);
+      width: var(--w, 26px);
+      height: var(--h, 34px);
+      margin-left: calc(var(--w, 26px) * -0.5);
+      border-radius: 50% 50% 42% 42% / 74% 74% 26% 26%;
+      background: radial-gradient(ellipse at 50% 78%, var(--flame-core) 0%, var(--flame-mid) 38%, var(--flame-outer) 74%, transparent 100%);
+      opacity: var(--op, 0.52);
+      filter: blur(1.4px);
+      transform-origin: 50% 100%;
+      animation: dlHearthDance var(--dur, 1.3s) ease-in-out var(--delay, 0s) infinite alternate;
     }
 
-    @keyframes dlUltraSway1 {
-      0% { transform: scaleY(0.88) translateX(-3%) skewX(-3deg); }
-      50% { transform: scaleY(1.14) translateX(2%) skewX(2deg); }
-      100% { transform: scaleY(0.96) translateX(-1%) skewX(-2deg); }
-    }
-
-    @keyframes dlUltraSway2 {
-      0% { transform: scaleY(1.06) translateX(3%) skewX(3deg); }
-      50% { transform: scaleY(0.86) translateX(-2%) skewX(-3deg); }
-      100% { transform: scaleY(1.12) translateX(1%) skewX(2deg); }
+    @keyframes dlHearthDance {
+      0%   { transform: translateY(3px) scale(0.92, 0.86) rotate(-5deg); opacity: calc(var(--op, 0.52) * 0.82); }
+      35%  { transform: translateY(-2px) scale(1.04, 1.12) rotate(4deg); opacity: var(--op, 0.52); }
+      70%  { transform: translateY(1px) scale(0.96, 0.94) rotate(-3deg); opacity: calc(var(--op, 0.52) * 0.9); }
+      100% { transform: translateY(-4px) scale(1.06, 1.18) rotate(3deg); opacity: var(--op, 0.52); }
     }
 
     .dl-stage-ember {
@@ -4264,6 +4253,7 @@
     }
 
     .dl-check-row {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -4272,6 +4262,43 @@
       background: var(--surface);
       border: 1px solid var(--border);
       cursor: pointer;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .dl-check-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--accent-soft);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dl-check-row > *:not(.dl-check-fill) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .char-limit-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--warn);
+      margin-bottom: 4px;
+      min-height: 0;
+      display: none;
+    }
+
+    .char-limit-hint.show {
+      display: block;
+    }
+
+    .char-limit-hint.is-over {
+      color: var(--danger);
+      font-weight: 600;
     }
 
     .dl-check-box {
@@ -4836,6 +4863,8 @@
         subjectRules: {},
         groupChoices: {},
         subgroupsPrompted: false,
+        notesEnabled: false,
+        deadlinesEnabled: false,
         dayNotes: {},
         subjectNotes: {},
         deadlines: [],
@@ -4924,6 +4953,8 @@
             msgSubTab: state.msgSubTab,
             groupMessagesByDate: !!state.groupMessagesByDate,
             diarySubTab: state.diarySubTab,
+            notesEnabled: !!state.notesEnabled,
+            deadlinesEnabled: !!state.deadlinesEnabled,
             deadlines: state.deadlines || [],
             ultraFlameColor: state.ultraFlameColor || '',
             countExcusedAsAttended: !!state.countExcusedAsAttended,
@@ -5865,6 +5896,31 @@
         return `<span class="subj-note-chip" title="${escapeHtml(note)}">${escapeHtml(note)}</span>`;
       }
 
+      function attachCharLimitHint(inputEl, hintEl, maxLen) {
+        if (!inputEl || !hintEl || !maxLen) return () => true;
+        const warnAt = Math.floor(maxLen * 0.8);
+        function update() {
+          const len = (inputEl.value || '').length;
+          if (len > maxLen) {
+            hintEl.textContent = `Превышен лимит на ${len - maxLen} симв. (макс. ${maxLen})`;
+            hintEl.classList.add('show', 'is-over');
+            return false;
+          }
+          if (len >= warnAt) {
+            hintEl.textContent = `Осталось ${maxLen - len} из ${maxLen} симв.`;
+            hintEl.classList.add('show');
+            hintEl.classList.remove('is-over');
+            return true;
+          }
+          hintEl.textContent = '';
+          hintEl.classList.remove('show', 'is-over');
+          return true;
+        }
+        inputEl.addEventListener('input', update);
+        update();
+        return update;
+      }
+
       function openSubjectNoteSheet(subjectName, onAfterSave) {
         const current = getSubjectNote(subjectName);
         const presets = ['Зачёт', 'Автомат', 'Сдать ЛР', 'Экзамен', 'Долг'];
@@ -5874,7 +5930,8 @@
           <form id="subjNoteForm">
             <div class="field">
               <label for="subjNoteInput">Пометка (до 60 символов)</label>
-              <input id="subjNoteInput" type="text" maxlength="60" placeholder="Например: Зачёт автоматом" value="${escapeHtml(current)}" autocomplete="off" />
+              <div class="char-limit-hint" id="subjNoteLimitHint"></div>
+              <input id="subjNoteInput" type="text" placeholder="Например: Зачёт автоматом" value="${escapeHtml(current)}" autocomplete="off" />
             </div>
             <div class="chip-group" style="margin-top:0;margin-bottom:14px;">
               ${presets.map((p) => `<button type="button" class="toggle-chip" data-sn-preset="${escapeHtml(p)}">${escapeHtml(p)}</button>`).join('')}
@@ -5887,6 +5944,7 @@
         `);
 
         const input = $('subjNoteInput');
+        const checkSubjLimit = attachCharLimitHint(input, $('subjNoteLimitHint'), 60);
         setTimeout(() => { if (input) input.focus(); }, 120);
 
         $('sheetContent').querySelectorAll('[data-sn-preset]').forEach((btn) => {
@@ -5910,6 +5968,10 @@
 
         $('subjNoteForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          if (!checkSubjLimit()) {
+            showToast('Сократите заметку до 60 символов', 'error');
+            return;
+          }
           const val = input ? input.value.trim() : '';
           setSubjectNote(subjectName, val);
           closeSheet();
@@ -6260,6 +6322,7 @@
               </div>
               ${timeInputsHtml}
               ${pinHintHtml}
+              <div class="char-limit-hint" id="dayNoteLimitHint"></div>
               <div class="tg-note-bar">
                 <div class="tg-note-input-wrap">
                   <textarea rows="1" class="tg-note-textarea" id="dayNoteInput" placeholder="${editingNoteId ? 'Изменить заметку...' : 'Заметка...'}">${escapeHtml(curText)}</textarea>
@@ -6271,6 +6334,8 @@
           `, { tall: true });
 
           const ta = $('dayNoteInput');
+          const dayNoteMax = isAllDay ? lim.maxChars : 1000;
+          const checkDayNoteLimit = attachCharLimitHint(ta, $('dayNoteLimitHint'), dayNoteMax);
           autoSizeTextarea(ta);
           if (ta) {
             ta.addEventListener('input', () => {
@@ -6378,6 +6443,10 @@
             const val = $('dayNoteInput').value.trim();
             if (!val) {
               showToast('Введите текст', 'error');
+              return;
+            }
+            if (!checkDayNoteLimit()) {
+              showToast(`Слишком длинный текст (макс. ${dayNoteMax} симв.)`, 'error');
               return;
             }
             const payload = {
@@ -6696,8 +6765,8 @@
           `;
         }
         const todayDateStr = getTodayDateStr();
-        const todayNotes = getNotesForDate(todayDateStr);
-        if (todayNotes.length) {
+        const todayNotes = state.notesEnabled ? getNotesForDate(todayDateStr) : [];
+        if (state.notesEnabled && todayNotes.length) {
           html += renderDayNotesBoxHtml(todayDateStr, todayNotes, {
             id: 'todayNotesBox',
             anim: true,
@@ -7079,31 +7148,38 @@
         const pastOccurrences = allOccurrences.filter((o) => isLessonPast(o.day.dateStr, o.lesson.start, o.lesson.end)).reverse();
         const upcomingDates = allOccurrences.filter((o) => !isLessonPast(o.day.dateStr, o.lesson.start, o.lesson.end)).slice(0, 14);
         const showingPast = !!showPast;
-        const visibleDates = showingPast ? pastOccurrences : upcomingDates;
 
-        const datesHeaderHtml = allOccurrences.length
+        const renderOccRow = (o, isPastRow) => `
+          <div class="diary-detail-row tap" data-hub-day="${o.dayIdx}" style="padding:9px 12px;${isPastRow ? 'opacity:0.52;filter:saturate(0.65);' : ''}">
+            <div style="min-width:0;">
+              <div class="row-title tabular" style="font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span>${escapeHtml(o.day.weekday.slice(0, 2))}, ${escapeHtml(o.day.num)} ${escapeHtml(o.day.month)} · ${escapeHtml(o.lesson.start)}</span>
+                ${o.day.isToday ? '<span class="badge accent" style="padding:1px 7px;font-size:10.5px;">Сегодня</span>' : ''}
+              </div>
+              <div class="row-sub">${escapeHtml(o.lesson.room || '')}</div>
+            </div>
+            <span class="type-pill type-${getTypeKey(o.lesson.type)}">${escapeHtml(o.lesson.type)}</span>
+          </div>
+        `;
+
+        const upcomingBlockHtml = allOccurrences.length
           ? `<div class="section-label" style="margin-top:4px;margin-bottom:8px;">
-              <span>${showingPast ? `Прошедшие пары (${pastOccurrences.length})` : `Ближайшие занятия (${upcomingDates.length})`}</span>
-              ${pastOccurrences.length ? `<button type="button" class="pill-btn" id="hubTogglePastBtn" style="height:26px;font-size:11.5px;padding:0 10px;">${showingPast ? 'Ближайшие' : `Прошедшие (${pastOccurrences.length})`}</button>` : `<span class="tabular">${pluralPairs(allOccurrences.length)} всего</span>`}
+              <span>Ближайшие занятия (${upcomingDates.length})</span>
+              ${pastOccurrences.length ? `<button type="button" class="pill-btn" id="hubTogglePastBtn" style="height:26px;font-size:11.5px;padding:0 10px;">${showingPast ? 'Скрыть прошедшие' : `Прошедшие (+${pastOccurrences.length})`}</button>` : `<span class="tabular">${pluralPairs(allOccurrences.length)} всего</span>`}
             </div>`
+            + (upcomingDates.length
+                ? `<div class="diary-detail-list">${upcomingDates.map((o) => renderOccRow(o, false)).join('')}</div>`
+                : '<div class="row-sub" style="margin-bottom:12px;">Предстоящих пар в семестре нет</div>')
           : '';
 
-        const datesHtml = datesHeaderHtml + (visibleDates.length
-          ? `<div class="diary-detail-list">${visibleDates.map((o) => `
-              <div class="diary-detail-row tap" data-hub-day="${o.dayIdx}" style="padding:9px 12px;${showingPast ? 'opacity:0.78;' : ''}">
-                <div style="min-width:0;">
-                  <div class="row-title tabular" style="font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <span>${escapeHtml(o.day.weekday.slice(0, 2))}, ${escapeHtml(o.day.num)} ${escapeHtml(o.day.month)} · ${escapeHtml(o.lesson.start)}</span>
-                    ${o.day.isToday ? '<span class="badge accent" style="padding:1px 7px;font-size:10.5px;">Сегодня</span>' : ''}
-                  </div>
-                  <div class="row-sub">${escapeHtml(o.lesson.room || '')}</div>
-                </div>
-                <span class="type-pill type-${getTypeKey(o.lesson.type)}">${escapeHtml(o.lesson.type)}</span>
-              </div>
-            `).join('')}</div>`
-          : (allOccurrences.length ? `<div class="row-sub" style="margin-bottom:12px;">${showingPast ? 'Прошедших пар пока нет' : 'Предстоящих пар в семестре нет'}</div>` : ''));
+        const pastBlockHtml = (showingPast && pastOccurrences.length)
+          ? `<div class="section-label" style="margin-top:6px;margin-bottom:8px;"><span>Прошедшие пары (${pastOccurrences.length})</span></div>
+             <div class="diary-detail-list">${pastOccurrences.map((o) => renderOccRow(o, true)).join('')}</div>`
+          : '';
 
-        const subjNote = getSubjectNote(subj);
+        const datesHtml = upcomingBlockHtml + pastBlockHtml;
+
+        const subjNote = state.notesEnabled ? getSubjectNote(subj) : '';
         const body = $('subjectHubBody');
         body.innerHTML = `
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;">
@@ -7111,9 +7187,9 @@
               <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.03em;line-height:1.2;">${escapeHtml(subj)}</h2>
               ${subjNote ? `<div style="margin-top:6px;">${renderSubjectNoteChipHtml(subj)}</div>` : ''}
             </div>
-            <button type="button" class="note-add-btn ${subjNote ? 'has-notes' : ''}" id="hubSubjNoteBtn" aria-label="Краткая заметка к предмету" title="Краткая заметка к предмету" style="margin-top:2px;">
+            ${state.notesEnabled ? `<button type="button" class="note-add-btn ${subjNote ? 'has-notes' : ''}" id="hubSubjNoteBtn" aria-label="Краткая заметка к предмету" title="Краткая заметка к предмету" style="margin-top:2px;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </button>
+            </button>` : ''}
           </div>
           ${nextHtml}
           ${statsHtml}
@@ -7474,13 +7550,15 @@
               </div>`;
           }
 
-          const dayNotes = getNotesForDate(day.dateStr);
+          const dayNotes = state.notesEnabled ? getNotesForDate(day.dateStr) : [];
           const dayNotesTitle = `${day.weekday}, ${day.num} ${day.month}`;
-          const notesBlockHtml = renderDayNotesBoxHtml(day.dateStr, dayNotes, {
-            heading: `Заметки (${dayNotes.length})`,
-            actionLabel: '+',
-            titleLabel: dayNotesTitle
-          });
+          const notesBlockHtml = state.notesEnabled
+            ? renderDayNotesBoxHtml(day.dateStr, dayNotes, {
+                heading: `Заметки (${dayNotes.length})`,
+                actionLabel: '+',
+                titleLabel: dayNotesTitle
+              })
+            : '';
 
           return `
             <article class="day-slide" data-global-idx="${idx}">
@@ -7493,9 +7571,9 @@
                   </div>
                 </div>
                 <div class="day-hero-right">
-                  <button class="note-add-btn ${dayNotes.length ? 'has-notes' : ''}" data-open-notes="${escapeHtml(day.dateStr)}" data-notes-title="${escapeHtml(dayNotesTitle)}" aria-label="Заметки к дню" title="Заметки к дню">
+                  ${state.notesEnabled ? `<button class="note-add-btn ${dayNotes.length ? 'has-notes' : ''}" data-open-notes="${escapeHtml(day.dateStr)}" data-notes-title="${escapeHtml(dayNotesTitle)}" aria-label="Заметки к дню" title="Заметки к дню">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                  </button>
+                  </button>` : ''}
                   ${day.isToday ? '<span class="badge accent"><span class="badge-dot"></span>Сегодня</span>' : `<span class="badge tabular">${pluralPairs(filtered.length)}</span>`}
                 </div>
               </div>
@@ -7826,7 +7904,7 @@
                 const isAct = gIdx === state.activeGlobalDayIdx;
                 const isPast = !d.isToday && isDatePast(d.dateStr);
                 const lessonTypesList = (d.lessons || []).map((l) => getTypeKey(l.type)).slice(0, 5);
-                const hasNotes = getNotesForDate(d.dateStr).length > 0;
+                const hasNotes = state.notesEnabled && getNotesForDate(d.dateStr).length > 0;
                 const dots = lessonTypesList
                   .map((t) => `<span class="cal-dot dot-${t}"></span>`)
                   .join('') + (hasNotes ? '<span class="cal-dot dot-note"></span>' : '');
@@ -8244,10 +8322,12 @@
               </div>
               <div class="field">
                 <label for="newMsgTitle">Тема *</label>
+                <div class="char-limit-hint" id="newMsgTitleLimitHint"></div>
                 <input id="newMsgTitle" type="text" placeholder="Например: Вопрос по лабораторной №3" autocomplete="off" />
               </div>
               <div class="field">
                 <label for="newMsgText">Текст сообщения</label>
+                <div class="char-limit-hint" id="newMsgTextLimitHint"></div>
                 <textarea id="newMsgText" placeholder="Введите текст сообщения..."></textarea>
               </div>
               <div id="composeFileRow" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:10px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:12px;">
@@ -8308,8 +8388,15 @@
             $('composeFileRow').style.display = 'none';
           });
 
+          const checkMsgTitleLimit = attachCharLimitHint($('newMsgTitle'), $('newMsgTitleLimitHint'), 150);
+          const checkMsgTextLimit = attachCharLimitHint($('newMsgText'), $('newMsgTextLimitHint'), 4000);
+
           $('composeMsgForm').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (!checkMsgTitleLimit() || !checkMsgTextLimit()) {
+              showToast('Превышен лимит символов в сообщении', 'error');
+              return;
+            }
             const sel = $('newMsgTeacher');
             const adresatId = sel.value;
             const adresatName = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
@@ -8416,6 +8503,7 @@
             <span id="pendingFileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
             <button type="button" id="clearPendingFileBtn" style="border:none;background:transparent;color:var(--danger);font-size:14px;cursor:pointer;">✕</button>
           </div>
+          <div class="char-limit-hint" id="chatInputLimitHint" style="padding:0 6px;"></div>
           <form class="chat-compose" id="chatForm" style="flex-shrink:0;">
             <input type="file" id="chatFileInput" style="display:none;" />
             <button type="button" class="icon-btn" id="attachFileBtn" aria-label="Прикрепить файл" title="Прикрепить файл (до 5 МБ)" style="width:42px;height:42px;flex-shrink:0;">
@@ -8497,9 +8585,14 @@
           showToast(msg.muted ? 'Уведомления отключены' : 'Уведомления включены');
         });
 
+        const checkChatLimit = attachCharLimitHint($('chatInput'), $('chatInputLimitHint'), 2000);
         $('chatForm').addEventListener('submit', (e) => {
           e.preventDefault();
           if (!requireBackendConnected()) return;
+          if (!checkChatLimit()) {
+            showToast('Сообщение слишком длинное (макс. 2000 симв.)', 'error');
+            return;
+          }
           const val = $('chatInput').value.trim();
           if (!val && !pendingFile) return;
           const now = new Date();
@@ -8939,13 +9032,28 @@
         });
       }
 
-      function renderUltraFlamesSvg() {
-        return `<div class="dl-ultra-flames" aria-hidden="true">
-          <svg viewBox="0 0 360 80" preserveAspectRatio="none">
-            <path class="dl-flame-layer-2" d="M0,80 L0,48 Q24,18 48,44 Q72,8 96,42 Q126,12 152,46 Q180,4 210,44 Q240,14 268,46 Q296,10 324,42 Q344,22 360,44 L360,80 Z" />
-            <path class="dl-flame-layer-1" d="M0,80 L0,56 Q18,26 42,54 Q66,14 90,52 Q118,20 144,54 Q174,10 202,52 Q232,18 260,54 Q288,16 318,52 Q340,28 360,52 L360,80 Z" />
-          </svg>
-        </div>`;
+      function renderFireplaceFlamesHtml(stage) {
+        if (stage !== 'burning' && stage !== 'ultra') return '';
+        const isUltra = stage === 'ultra';
+        const tongues = isUltra
+          ? [
+              { x: '10%', w: '32px', h: '50px', dur: '1.25s', delay: '-0.2s', op: '0.50' },
+              { x: '24%', w: '38px', h: '64px', dur: '1.05s', delay: '-0.6s', op: '0.58' },
+              { x: '40%', w: '36px', h: '58px', dur: '1.35s', delay: '-0.1s', op: '0.54' },
+              { x: '55%', w: '44px', h: '72px', dur: '1.15s', delay: '-0.8s', op: '0.62' },
+              { x: '71%', w: '36px', h: '60px', dur: '1.30s', delay: '-0.4s', op: '0.56' },
+              { x: '87%', w: '32px', h: '52px', dur: '1.10s', delay: '-0.9s', op: '0.50' }
+            ]
+          : [
+              { x: '14%', w: '22px', h: '28px', dur: '1.50s', delay: '-0.3s', op: '0.42' },
+              { x: '34%', w: '26px', h: '34px', dur: '1.35s', delay: '-0.7s', op: '0.48' },
+              { x: '54%', w: '24px', h: '32px', dur: '1.45s', delay: '-0.2s', op: '0.46' },
+              { x: '74%', w: '26px', h: '35px', dur: '1.25s', delay: '-0.9s', op: '0.48' },
+              { x: '90%', w: '20px', h: '26px', dur: '1.55s', delay: '-0.5s', op: '0.40' }
+            ];
+        return `<div class="dl-hearth ${isUltra ? 'is-ultra' : ''}" aria-hidden="true">${tongues.map((t) =>
+          `<span class="dl-tongue" style="--x:${t.x};--w:${t.w};--h:${t.h};--dur:${t.dur};--delay:${t.delay};--op:${t.op};"></span>`
+        ).join('')}</div>`;
       }
 
       function applyUltraFlameColor() {
@@ -9023,13 +9131,15 @@
         openSheet(`
           <div class="sheet-title">${existing ? 'Редактировать дедлайн' : 'Новый дедлайн'}</div>
           <div class="sheet-sub">При смене срочности придёт уведомление</div>
-          <form id="dlForm">
+          <form id="dlForm" style="padding-bottom:8px;">
             <div class="field">
               <label for="dlTitleInput">Тема *</label>
+              <div class="char-limit-hint" id="dlTitleLimitHint"></div>
               <input id="dlTitleInput" type="text" required placeholder="Например: Сдать ЛР №4" value="${escapeHtml(existing ? existing.title : '')}" autocomplete="off" />
             </div>
             <div class="field">
               <label for="dlDetailsInput">Описание задачи</label>
+              <div class="char-limit-hint" id="dlDetailsLimitHint"></div>
               <textarea id="dlDetailsInput" placeholder="Что именно нужно сделать...">${escapeHtml(existing ? (existing.details || '') : '')}</textarea>
             </div>
             <div class="field">
@@ -9054,14 +9164,15 @@
             <div class="field">
               <label>Чек-лист подзадач</label>
               <div id="dlDraftTasks" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
-              <div style="display:flex;gap:6px;">
-                <input id="dlNewTaskInput" type="text" placeholder="Добавить пункт..." autocomplete="off" style="height:38px;" />
+              <div class="char-limit-hint" id="dlTaskLimitHint"></div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input id="dlNewTaskInput" type="text" placeholder="Добавить пункт..." autocomplete="off" style="height:38px;flex:1;min-width:0;" />
                 <button type="button" class="pill-btn" id="dlAddTaskBtn" style="height:38px;padding:0 14px;flex-shrink:0;">+</button>
               </div>
             </div>
             <button type="submit" class="full-btn accent" style="margin-top:6px;">${existing ? 'Сохранить изменения' : 'Создать дедлайн'}</button>
           </form>
-        `, { tall: true });
+        `);
 
         function renderDraftTasks() {
           const box = $('dlDraftTasks');
@@ -9096,17 +9207,30 @@
           });
         });
 
+        const checkDlTitle = attachCharLimitHint($('dlTitleInput'), $('dlTitleLimitHint'), 120);
+        const checkDlDetails = attachCharLimitHint($('dlDetailsInput'), $('dlDetailsLimitHint'), 2000);
+        const checkDlTask = attachCharLimitHint($('dlNewTaskInput'), $('dlTaskLimitHint'), 160);
+
         $('dlAddTaskBtn').addEventListener('click', () => {
           const inp = $('dlNewTaskInput');
           const txt = inp ? inp.value.trim() : '';
           if (!txt) return;
+          if (!checkDlTask()) {
+            showToast('Пункт чек-листа длиннее 160 символов', 'error');
+            return;
+          }
           draftTasks.push({ id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), text: txt, done: false });
           inp.value = '';
+          checkDlTask();
           renderDraftTasks();
         });
 
         $('dlForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          if (!checkDlTitle() || !checkDlDetails()) {
+            showToast('Превышен лимит символов — сократите текст', 'error');
+            return;
+          }
           const title = $('dlTitleInput').value.trim();
           const details = $('dlDetailsInput').value.trim();
           const dueDate = $('dlDueInput').value;
@@ -9149,10 +9273,11 @@
         const doneTasks = tasks.filter((t) => t.done).length;
 
         const tasksHtml = tasks.length
-          ? `<div class="section-label" style="margin-top:4px;"><span>Чек-лист</span><span class="tabular">${doneTasks} из ${tasks.length}</span></div>
+          ? `<div class="section-label" style="margin-top:4px;"><span>Чек-лист (удерживайте пункт)</span><span class="tabular">${doneTasks} из ${tasks.length}</span></div>
              <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;">
                ${tasks.map((t, idx) => `
                  <div class="dl-check-row ${t.done ? 'is-done' : ''}" data-toggle-dl-task="${idx}">
+                   <span class="dl-check-fill"></span>
                    <span class="dl-check-box">${t.done ? '✓' : ''}</span>
                    <span class="dl-check-text" style="font-size:13.5px;flex:1;">${escapeHtml(t.text)}</span>
                  </div>
@@ -9189,14 +9314,48 @@
         `);
 
         $('sheetContent').querySelectorAll('[data-toggle-dl-task]').forEach((row) => {
-          row.addEventListener('click', () => {
-            const idx = Number(row.dataset.toggleDlTask);
-            if (!dl.tasks || !dl.tasks[idx]) return;
-            dl.tasks[idx].done = !dl.tasks[idx].done;
-            persistDeadlines();
-            renderDiary();
-            openDeadlineDetailSheet(dlId);
+          const idx = Number(row.dataset.toggleDlTask);
+          const fill = row.querySelector('.dl-check-fill');
+          let tRaf = 0;
+          let tStart = 0;
+          let tDone = false;
+          const TASK_HOLD_MS = 420;
+
+          function cancelTaskHold() {
+            if (tDone) return;
+            cancelAnimationFrame(tRaf);
+            if (fill) fill.style.width = '0%';
+          }
+
+          function stepTaskHold(ts) {
+            if (!tStart) tStart = ts;
+            const pct = Math.min(100, ((ts - tStart) / TASK_HOLD_MS) * 100);
+            if (fill) fill.style.width = pct.toFixed(1) + '%';
+            if (pct >= 100) {
+              tDone = true;
+              if (dl.tasks && dl.tasks[idx]) {
+                dl.tasks[idx].done = !dl.tasks[idx].done;
+                persistDeadlines();
+                renderDiary();
+                openDeadlineDetailSheet(dlId);
+                if (dl.tasks.every((x) => x.done)) {
+                  showToast('Все пункты готовы — можно закрыть дедлайн!', 'success');
+                }
+              }
+              return;
+            }
+            tRaf = requestAnimationFrame(stepTaskHold);
+          }
+
+          row.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (tDone) return;
+            tStart = 0;
+            tRaf = requestAnimationFrame(stepTaskHold);
           });
+          row.addEventListener('pointerup', cancelTaskHold);
+          row.addEventListener('pointerleave', cancelTaskHold);
+          row.addEventListener('pointercancel', cancelTaskHold);
         });
 
         const holdBtn = $('holdCompleteBtn');
@@ -9280,7 +9439,7 @@
         const missed = stats.missedSessions.slice().reverse();
         const controls = getSubjectControls(d);
         const entries = getSubjectGradeEntries(d).slice().reverse();
-        const subjNote = getSubjectNote(d.subject);
+        const subjNote = state.notesEnabled ? getSubjectNote(d.subject) : '';
 
         const controlsHtml = controls.length
           ? `<div class="section-label" style="margin-top:2px;"><span>Аттестация и контроль</span></div>
@@ -9338,9 +9497,9 @@
               <div class="sheet-title" style="margin-bottom:0;">${escapeHtml(d.subject)}</div>
               ${subjNote ? `<div style="margin-top:5px;">${renderSubjectNoteChipHtml(d.subject)}</div>` : ''}
             </div>
-            <button type="button" class="note-add-btn ${subjNote ? 'has-notes' : ''}" id="diarySubjNoteBtn" aria-label="Краткая заметка" title="Краткая заметка">
+            ${state.notesEnabled ? `<button type="button" class="note-add-btn ${subjNote ? 'has-notes' : ''}" id="diarySubjNoteBtn" aria-label="Краткая заметка" title="Краткая заметка">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </button>
+            </button>` : ''}
           </div>
           <div class="sheet-sub tabular">Посещаемость: ${stats.pct}% (${stats.attended} из ${stats.total} пар)${d.credit && d.credit !== 'Контроль' ? ' · ' + escapeHtml(d.credit) : ''}</div>
           <div class="diary-kpi-chips">
@@ -9356,9 +9515,10 @@
             <button class="full-btn secondary" id="closeDiarySubjBtn" style="flex:1;">Закрыть</button>
             <button class="full-btn accent" id="diarySubjOpenHubBtn" style="flex:1.2;">О предмете</button>
           </div>
-        `, { tall: true });
+        `);
 
-        $('diarySubjNoteBtn').addEventListener('click', () => openSubjectNoteSheet(d.subject, () => openDiarySubjectSheet(d)));
+        const dNoteBtn = $('diarySubjNoteBtn');
+        if (dNoteBtn) dNoteBtn.addEventListener('click', () => openSubjectNoteSheet(d.subject, () => openDiarySubjectSheet(d)));
         $('closeDiarySubjBtn').addEventListener('click', closeSheet);
         $('diarySubjOpenHubBtn').addEventListener('click', () => openSubjectHubSheet(d.subject));
       }
@@ -9366,14 +9526,25 @@
       function renderDiary() {
         applyUltraFlameColor();
         const container = $('diaryContent');
-        const isPerf = state.diarySubTab !== 'deadlines';
+        const dlBar = $('diaryBottomBar');
+        const dSub = $('diarySubtitle');
+        const deadlinesOn = !!state.deadlinesEnabled;
+
+        if (!deadlinesOn) {
+          state.diarySubTab = 'performance';
+        }
+        if (dlBar) dlBar.style.display = deadlinesOn ? 'flex' : 'none';
+        if (container) container.classList.toggle('has-bottom-bar', deadlinesOn);
+        if (dSub) dSub.textContent = deadlinesOn ? 'Успеваемость и дедлайны' : 'Посещаемость и оценки';
+
+        const isPerf = !deadlinesOn || state.diarySubTab !== 'deadlines';
 
         const dPerfBtn = $('segDiaryPerfBtn');
         const dDlBtn = $('segDiaryDeadlinesBtn');
         const addFab = $('addDeadlineFab');
         if (dPerfBtn) dPerfBtn.classList.toggle('active', isPerf);
         if (dDlBtn) dDlBtn.classList.toggle('active', !isPerf);
-        if (addFab) addFab.style.display = isPerf ? 'none' : 'inline-flex';
+        if (addFab) addFab.style.display = (deadlinesOn && !isPerf) ? 'inline-flex' : 'none';
         updateSegmentPill('diarySegIndicator', isPerf ? 0 : 1);
 
         if (!isPerf) {
@@ -9408,7 +9579,7 @@
               const info = getDeadlineStageInfo(dl.dueDate);
               const tasks = Array.isArray(dl.tasks) ? dl.tasks : [];
               const doneCnt = tasks.filter((t) => t.done).length;
-              const flames = info.stage === 'ultra' ? renderUltraFlamesSvg() : '';
+              const flames = renderFireplaceFlamesHtml(info.stage);
               html += `
                 <article class="dl-card tap anim-in dl-stage-${info.stage}" style="--d:${Math.min(idx * 35, 200)}ms" data-open-dl="${escapeHtml(dl.id)}">
                   ${flames}
@@ -9418,14 +9589,11 @@
                       <span class="badge ${info.badgeCls} tabular">${escapeHtml(info.label)}</span>
                     </div>
                     ${dl.details ? `<div class="dl-desc-preview">${escapeHtml(dl.details)}</div>` : ''}
-                    <div class="dl-meta-row">
+                    <div class="dl-meta-row" style="margin-bottom:0;">
                       <span class="badge tabular">${escapeHtml(formatIsoDueShort(dl.dueDate))}</span>
                       ${dl.subject ? `<span class="badge accent">${escapeHtml(dl.subject)}</span>` : ''}
                       ${dl.lessonType ? `<span class="type-pill type-${getTypeKey(dl.lessonType)}">${escapeHtml(dl.lessonType)}</span>` : ''}
                       ${tasks.length ? `<span class="badge tabular">✓ ${doneCnt}/${tasks.length}</span>` : ''}
-                    </div>
-                    <div class="dl-burn-track">
-                      <div class="dl-burn-fill dl-burn-${info.stage}" style="width:${info.pct}%"></div>
                     </div>
                   </div>
                 </article>
@@ -9569,7 +9737,7 @@
             ? `<div class="controls-row">${filledControls.map(formatControlChipHtml).join('')}</div>`
             : '';
 
-          const noteChip = renderSubjectNoteChipHtml(d.subject);
+          const noteChip = state.notesEnabled ? renderSubjectNoteChipHtml(d.subject) : '';
 
           html += `
             <div class="diary-card tap anim-in" style="--d:${Math.min(idx * 35, 210)}ms" data-open-diary-subj="${idx}">
@@ -9730,6 +9898,20 @@
           <div class="settings-group">
             <div class="settings-row">
               <div>
+                <div class="row-title">Заметки</div>
+                <div class="row-sub">Заметки к дням в расписании и краткие пометки к предметам</div>
+              </div>
+              <button class="switch" id="setNotesEnabledSwitch" role="switch" aria-checked="${!!state.notesEnabled}"></button>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="row-title">Дедлайны</div>
+                <div class="row-sub">Подраздел дедлайнов с чек-листами и уведомлениями в Дневнике</div>
+              </div>
+              <button class="switch" id="setDeadlinesEnabledSwitch" role="switch" aria-checked="${!!state.deadlinesEnabled}"></button>
+            </div>
+            <div class="settings-row">
+              <div>
                 <div class="row-title">Засчитывать Б и У в дневнике</div>
                 <div class="row-sub">Считать болезнь и уважительную как посещение</div>
               </div>
@@ -9742,13 +9924,14 @@
               </div>
               <button class="switch" id="setGroupMsgDateSwitch" role="switch" aria-checked="${!!state.groupMessagesByDate}"></button>
             </div>
+            ${(state.notesEnabled || state.deadlinesEnabled) ? `
             <div class="settings-row tap" id="openNotesBackupRow">
               <div>
                 <div class="row-title">Резервная копия заметок</div>
-                <div class="row-sub">Экспорт или перенос заметок при переустановке</div>
+                <div class="row-sub">Экспорт или перенос заметок и дедлайнов</div>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-            </div>
+            </div>` : ''}
           </div>
 <div class="section-label"><span>Синхронизация</span></div>
           <div class="settings-group">
@@ -9878,7 +10061,25 @@
           renderSettings();
           showToast(state.groupMessagesByDate ? 'Разделители по датам включены' : 'Разделители по датам выключены');
         });
-        $('openNotesBackupRow').addEventListener('click', openNotesBackupSheet);
+        $('setNotesEnabledSwitch').addEventListener('click', () => {
+          state.notesEnabled = !state.notesEnabled;
+          saveState();
+          renderToday();
+          renderSchedule();
+          renderDiary();
+          renderSettings();
+          showToast(state.notesEnabled ? 'Заметки включены' : 'Заметки скрыты');
+        });
+        $('setDeadlinesEnabledSwitch').addEventListener('click', () => {
+          state.deadlinesEnabled = !state.deadlinesEnabled;
+          if (!state.deadlinesEnabled) state.diarySubTab = 'performance';
+          saveState();
+          renderDiary();
+          renderSettings();
+          showToast(state.deadlinesEnabled ? 'Дедлайны включены' : 'Дедлайны скрыты');
+        });
+        const backupRow = $('openNotesBackupRow');
+        if (backupRow) backupRow.addEventListener('click', openNotesBackupSheet);
 
         container.querySelectorAll('[data-delay-chip]').forEach((btn) => {
           btn.addEventListener('click', () => {

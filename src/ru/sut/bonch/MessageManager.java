@@ -132,8 +132,8 @@ public class MessageManager {
         boolean manualTrigger
     ) {
         try {
-            String inHtml = fetchExactPage(api, storage, login, password, SutApiClient.MESSAGE_IN_URL);
-            String outHtml = fetchExactPage(api, storage, login, password, SutApiClient.MESSAGE_OUT_URL);
+            String inHtml = fetchMessagesPage(api, storage, login, password, SutApiClient.MESSAGE_IN_URL, false);
+            String outHtml = fetchMessagesPage(api, storage, login, password, SutApiClient.MESSAGE_OUT_URL, true);
             if (inHtml.isEmpty() && outHtml.isEmpty()) {
                 return storage.readJsonArray(AppStorage.FILE_MESSAGES).length();
             }
@@ -148,7 +148,7 @@ public class MessageManager {
                 if (obj == null) continue;
                 String sender = obj.optString("sender", "");
                 if (!sender.isEmpty()) {
-                    existingBySender.put(sender, obj);
+                    existingBySender.put(normalizePersonKey(sender), obj);
                 }
                 if (!obj.optBoolean("unread", false)) {
                     readLocallyIds.add(obj.optString("id", ""));
@@ -180,23 +180,24 @@ public class MessageManager {
 
             Map<String, JSONObject> threadsBySender = new LinkedHashMap<>();
             List<String[]> newMessageAlerts = new ArrayList<>();
-            int[] fetchedDetailsCounter = new int[]{0};
-            int maxDetailsPerPass = manualTrigger ? 80 : 35;
+            int maxDetailsPerDir = manualTrigger ? 45 : 20;
+            int inParsed = 0;
+            int outParsed = 0;
 
             if (!inHtml.isEmpty()) {
-                parseMessagesHtmlPage(
+                inParsed = parseMessagesHtmlPage(
                     inHtml, SutApiClient.MESSAGE_IN_URL, false,
                     api, storage, cachedBubbleByServerId, readLocallyIds,
                     hadBaseline, oldSnap, newSnap, threadsBySender, newMessageAlerts,
-                    fetchedDetailsCounter, maxDetailsPerPass
+                    new int[]{0}, maxDetailsPerDir
                 );
             }
             if (!outHtml.isEmpty()) {
-                parseMessagesHtmlPage(
+                outParsed = parseMessagesHtmlPage(
                     outHtml, SutApiClient.MESSAGE_OUT_URL, true,
                     api, storage, cachedBubbleByServerId, readLocallyIds,
                     hadBaseline, oldSnap, newSnap, threadsBySender, newMessageAlerts,
-                    fetchedDetailsCounter, maxDetailsPerPass
+                    new int[]{0}, maxDetailsPerDir
                 );
             }
 
@@ -285,7 +286,7 @@ public class MessageManager {
                 resultArr.put(t);
             }
             storage.writeText(AppStorage.FILE_MESSAGES, resultArr.toString());
-            storage.addLog("💬 Личные сообщения обновлены (диалогов: " + resultArr.length() + ")");
+            storage.addLog("💬 Личные сообщения обновлены (диалогов: " + resultArr.length() + ", вх: " + inParsed + ", исх: " + outParsed + ")");
 
             if (!newMessageAlerts.isEmpty() && storage.isNotifyMessagesEnabled()) {
                 for (String[] alert : newMessageAlerts) {
@@ -305,7 +306,56 @@ public class MessageManager {
         }
     }
 
-    private void parseMessagesHtmlPage(
+    private String fetchMessagesPage(
+        SutApiClient api,
+        AppStorage storage,
+        String login,
+        String password,
+        String url,
+        boolean isOutgoing
+    ) {
+        try {
+            // lk.sut.ru загружает message.php?type=in|out именно через GET ($('#rightpanel').load)
+            String html = api.httpRequest("GET", url, null);
+            if (isAuthExpiredHtml(html)) {
+                if (api.authenticate(login, password, storage)) {
+                    html = api.httpRequest("GET", url, null);
+                }
+            }
+            if (isValidMessagesDirectionHtml(html, isOutgoing)) return html;
+
+            String postBody = isOutgoing ? "type=out" : "type=in";
+            html = api.httpRequest("POST", url, postBody);
+            if (isAuthExpiredHtml(html)) {
+                if (api.authenticate(login, password, storage)) {
+                    html = api.httpRequest("POST", url, postBody);
+                }
+            }
+            if (isValidMessagesDirectionHtml(html, isOutgoing)) return html;
+
+            html = api.httpRequest("POST", SutApiClient.MESSAGE_SEND_URL, postBody);
+            if (isValidMessagesDirectionHtml(html, isOutgoing)) return html;
+        } catch (Exception ignored) {}
+        return "";
+    }
+
+    private boolean isValidMessagesDirectionHtml(String html, boolean isOutgoing) {
+        if (!isValidContentHtml(html)) return false;
+        String low = html.toLowerCase(Locale.ROOT);
+        if (isOutgoing) {
+            if (low.contains("name='type' value=\"in\"") || low.contains("name=\"type\" value=\"in\"")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String normalizePersonKey(String name) {
+        if (name == null) return "";
+        return name.trim().toLowerCase(Locale.ROOT).replace('ё', 'е').replaceAll("\\s+", " ");
+    }
+
+    private int parseMessagesHtmlPage(
         String html,
         String pageUrl,
         boolean isOutgoing,
@@ -331,6 +381,7 @@ public class MessageManager {
         boolean hasServerRowIds = TR_ID_PAT.matcher(sanitizedHtml).find()
             || TR_CLICK_PAT.matcher(sanitizedHtml).find();
 
+        int parsedCount = 0;
         Matcher trMat = trPat.matcher(sanitizedHtml);
         while (trMat.find()) {
             String trAttrs = trMat.group(1);
@@ -382,21 +433,35 @@ public class MessageManager {
             String subject = "";
             String bodyPreview = "";
 
-            for (int i = 0; i < cells.size(); i++) {
-                if (i == dateIdx) continue;
-                String c = cells.get(i);
-                if (c.isEmpty() || c.matches("^\\d+$") || isGarbageMessageToken(c)) {
-                    continue;
+            // Стандартная таблица lk.sut.ru: [0]=Дата, [1]=Тема, [2]=Файлы, [3]=Отправитель/Получатель
+            if (cells.size() >= 4 && dateIdx == 0) {
+                String colSubj = cells.get(1).trim();
+                String colPerson = cells.get(3).trim();
+                if (!colPerson.isEmpty() && !isGarbageMessageToken(colPerson)) {
+                    sender = colPerson;
                 }
-                if (sender.isEmpty() && (fioPat.matcher(c).find()
-                    || c.toLowerCase(Locale.ROOT).contains("деканат")
-                    || c.toLowerCase(Locale.ROOT).contains("отдел")
-                    || c.toLowerCase(Locale.ROOT).contains("кафедр"))) {
-                    sender = c;
-                } else if (subject.isEmpty()) {
-                    subject = c;
-                } else if (bodyPreview.isEmpty()) {
-                    bodyPreview = c;
+                if (!colSubj.isEmpty() && !isGarbageMessageToken(colSubj)) {
+                    subject = colSubj;
+                }
+            }
+
+            if (sender.isEmpty()) {
+                for (int i = 0; i < cells.size(); i++) {
+                    if (i == dateIdx) continue;
+                    String c = cells.get(i);
+                    if (c.isEmpty() || c.matches("^\\d+$") || isGarbageMessageToken(c)) {
+                        continue;
+                    }
+                    if (sender.isEmpty() && (fioPat.matcher(c).find()
+                        || c.toLowerCase(Locale.ROOT).contains("деканат")
+                        || c.toLowerCase(Locale.ROOT).contains("отдел")
+                        || c.toLowerCase(Locale.ROOT).contains("кафедр"))) {
+                        sender = c;
+                    } else if (subject.isEmpty()) {
+                        subject = c;
+                    } else if (bodyPreview.isEmpty()) {
+                        bodyPreview = c;
+                    }
                 }
             }
 
@@ -491,10 +556,11 @@ public class MessageManager {
                 }
             }
 
-            JSONObject threadObj = threadsBySender.get(sender);
+            String personKey = normalizePersonKey(sender);
+            JSONObject threadObj = threadsBySender.get(personKey);
             if (threadObj == null) {
                 threadObj = new JSONObject();
-                threadObj.put("id", "m_" + Math.abs(sender.hashCode()));
+                threadObj.put("id", "m_" + Math.abs(personKey.hashCode()));
                 threadObj.put("serverId", serverId);
                 threadObj.put("itemnumber", itemnumber);
                 threadObj.put("idinfo", idinfo);
@@ -506,8 +572,8 @@ public class MessageManager {
                 threadObj.put("unread", isUnread);
                 threadObj.put("muted", isMuted);
                 threadObj.put("thread", new JSONArray());
-                threadsBySender.put(sender, threadObj);
-            } else {
+                threadsBySender.put(personKey, threadObj);
+            }else {
                 if (isUnread) threadObj.put("unread", true);
                 if (!isOutgoing && !serverId.isEmpty()) {
                     // Для ответа через sendto2 приоритетен serverId входящего сообщения
@@ -553,7 +619,9 @@ public class MessageManager {
                 bubble.put("attachments", rowAttachments);
             }
             thArr.put(bubble);
+            parsedCount++;
         }
+        return parsedCount;
     }
 
     private void sortThreadBubblesAndUpdateMeta(JSONObject threadObj) {

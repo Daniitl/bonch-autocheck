@@ -4050,88 +4050,128 @@
       100% { transform: translateY(7px) scaleX(1.06); opacity: 1; }
     }
 
-    /* Stage 3: Burning (1 day left — natural fireplace orange/red, smaller tongues) */
+    /* Stage 3: Burning (1 day left — natural fire colors, smaller sharp tongues) */
     .dl-stage-burning {
-      --flame-outer: #f97316;
-      --flame-mid: #ef4444;
+      --flame-outer: #ea580c;
+      --flame-mid: #f97316;
       --flame-core: #fde047;
-      border-color: rgba(249, 115, 22, 0.48);
-      background: linear-gradient(0deg, rgba(249, 115, 22, 0.14) 0%, rgba(239, 68, 68, 0.05) 45%, var(--surface) 100%);
-      box-shadow: 0 10px 26px -12px rgba(249, 115, 22, 0.50);
+      border-color: rgba(249, 115, 22, 0.46);
+      background: linear-gradient(0deg, rgba(249, 115, 22, 0.13) 0%, var(--surface) 62%);
+      box-shadow: 0 10px 26px -12px rgba(249, 115, 22, 0.44);
     }
 
-    /* Stage 4: Ultra-Burning (Today — bigger fireplace tongues in profile/custom color) */
+    /* Stage 4: Ultra-Burning (Today — taller sharp flames in profile/custom color) */
     .dl-stage-ultra {
       --flame-outer: var(--dl-ultra-color, var(--accent));
-      --flame-mid: color-mix(in srgb, var(--flame-outer) 78%, #ffffff);
-      --flame-core: color-mix(in srgb, var(--flame-outer) 32%, #ffffff);
+      --flame-mid: color-mix(in srgb, var(--flame-outer) 72%, #ffffff);
+      --flame-core: color-mix(in srgb, var(--flame-outer) 30%, #ffffff);
       border-color: var(--flame-outer);
-      background: linear-gradient(0deg, color-mix(in srgb, var(--flame-outer) 20%, var(--surface)) 0%, var(--surface) 78%);
-      box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--flame-outer) 62%, transparent), inset 0 -20px 30px -18px color-mix(in srgb, var(--flame-outer) 50%, transparent);
+      background: linear-gradient(0deg, color-mix(in srgb, var(--flame-outer) 18%, var(--surface)) 0%, var(--surface) 74%);
+      box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--flame-outer) 58%, transparent);
     }
 
     .dl-hearth {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -8px;
-      height: 54px;
+      left: -4px;
+      right: -4px;
+      bottom: -2px;
+      height: 36px;
       pointer-events: none;
       z-index: 1;
       overflow: hidden;
     }
 
     .dl-hearth.is-ultra {
-      height: 82px;
+      height: 64px;
     }
 
-    .dl-hearth::before {
-      content: '';
+    .dl-fire-svg {
       position: absolute;
-      left: 4%;
-      right: 4%;
-      bottom: -6px;
-      height: 24px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, var(--flame-outer), transparent 72%);
-      opacity: 0.45;
-      filter: blur(6px);
+      left: -6%;
+      bottom: 0;
+      width: 112%;
+      height: 100%;
+      display: block;
     }
 
-    .dl-tongue {
-      position: absolute;
-      bottom: -4px;
-      left: var(--x, 50%);
-      width: var(--w, 26px);
-      height: var(--h, 34px);
-      margin-left: calc(var(--w, 26px) * -0.5);
-      border-radius: 50% 50% 42% 42% / 74% 74% 26% 26%;
-      background: radial-gradient(ellipse at 50% 78%, var(--flame-core) 0%, var(--flame-mid) 38%, var(--flame-outer) 74%, transparent 100%);
-      opacity: var(--op, 0.52);
-      filter: blur(1.4px);
+    .dl-fire-back {
+      fill: var(--flame-outer);
+      opacity: 0.40;
       transform-origin: 50% 100%;
-      animation: dlHearthDance var(--dur, 1.3s) ease-in-out var(--delay, 0s) infinite alternate;
+      animation: dlFireLickA 1.6s ease-in-out infinite alternate;
     }
 
-    @keyframes dlHearthDance {
-      0%   { transform: translateY(3px) scale(0.92, 0.86) rotate(-5deg); opacity: calc(var(--op, 0.52) * 0.82); }
-      35%  { transform: translateY(-2px) scale(1.04, 1.12) rotate(4deg); opacity: var(--op, 0.52); }
-      70%  { transform: translateY(1px) scale(0.96, 0.94) rotate(-3deg); opacity: calc(var(--op, 0.52) * 0.9); }
-      100% { transform: translateY(-4px) scale(1.06, 1.18) rotate(3deg); opacity: var(--op, 0.52); }
+    .dl-fire-mid {
+      fill: var(--flame-mid);
+      opacity: 0.46;
+      transform-origin: 50% 100%;
+      animation: dlFireLickB 1.25s ease-in-out infinite alternate;
     }
 
+    .dl-fire-core {
+      fill: var(--flame-core);
+      opacity: 0.50;
+      transform-origin: 50% 100%;
+      animation: dlFireLickC 0.95s ease-in-out infinite alternate;
+    }
+
+    @keyframes dlFireLickA {
+      0%   { transform: translateX(-2.2%) scaleY(0.90) skewX(-2.5deg); }
+      50%  { transform: translateX(1.6%) scaleY(1.08) skewX(2deg); }
+      100% { transform: translateX(-1.2%) scaleY(0.98) skewX(-1.5deg); }
+    }
+
+    @keyframes dlFireLickB {
+      0%   { transform: translateX(2.4%) scaleY(1.06) skewX(2.5deg); }
+      50%  { transform: translateX(-1.8%) scaleY(0.88) skewX(-2deg); }
+      100% { transform: translateX(1.2%) scaleY(1.10) skewX(1.5deg); }
+    }
+
+    @keyframes dlFireLickC {
+      0%   { transform: translateX(-1.2%) scaleY(0.92); }
+      100% { transform: translateX(1.4%) scaleY(1.12); }
+    }
+
+    .dl-spark {
+      position: absolute;
+      bottom: 8px;
+      left: var(--sx, 50%);
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--flame-core);
+      box-shadow: 0 0 6px var(--flame-outer);
+      opacity: 0;
+      animation: dlSparkRise var(--sdur, 1.8s) ease-out var(--sdel, 0s) infinite;
+    }
+
+    @keyframes dlSparkRise {
+      0%   { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      20%  { opacity: 0.9; }
+      100% { transform: translate(var(--sdx, 8px), -48px) scale(0.2); opacity: 0; }
+    }
+
+    /* Stage 5: Ember (Overdue — distinct dark charred/ash tone with subtle glowing coal) */
     .dl-stage-ember {
-      border-color: rgba(153, 27, 27, 0.38);
-      background: linear-gradient(180deg, var(--surface) 0%, rgba(127, 29, 29, 0.14) 100%);
+      border: 1px dashed rgba(185, 28, 28, 0.45);
+      background: linear-gradient(180deg, rgba(24, 24, 28, 0.08) 0%, rgba(127, 29, 29, 0.16) 100%);
+    }
+
+    [data-theme="dark"] .dl-stage-ember {
+      background: linear-gradient(180deg, #111115 0%, rgba(127, 29, 29, 0.24) 100%);
+    }
+
+    .dl-stage-ember .dl-desc-preview {
+      opacity: 0.72;
     }
 
     .dl-stage-ember::after {
       content: '';
       position: absolute;
-      inset: auto 10% -6px 10%;
-      height: 18px;
+      inset: auto 14% -5px 14%;
+      height: 12px;
       border-radius: 999px;
-      background: radial-gradient(ellipse at center, rgba(220, 38, 38, 0.45), transparent 72%);
+      background: radial-gradient(ellipse at center, rgba(220, 38, 38, 0.58), transparent 72%);
       animation: dlEmberPulse 3.2s ease-in-out infinite;
       pointer-events: none;
       z-index: 1;
@@ -4249,7 +4289,13 @@
       background: var(--type-practice-bar);
       border-color: var(--type-practice-bar);
       color: #ffffff;
-      animation: popCheck 0.42s var(--spring-bounce);
+      animation: dlHoldComplete 0.34s var(--spring);
+    }
+
+    @keyframes dlHoldComplete {
+      0%   { transform: scale(0.975); box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0.35); }
+      60%  { transform: scale(1); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28); }
+      100% { transform: scale(1); box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0); }
     }
 
     .dl-check-row {
@@ -8963,8 +9009,11 @@
         $('diaryGradesOpenHubBtn').addEventListener('click', () => openSubjectHubSheet(d.subject));
       }
 
+      let lastLocalDeadlinesWriteAt = 0;
+
       function syncDeadlinesFromBridge() {
         if (!HAS_BRIDGE) return;
+        if (Date.now() - lastLocalDeadlinesWriteAt < 3500) return;
         const raw = bridgeRead('getDeadlines', '');
         const fromDisk = safeParse(raw, null);
         if (Array.isArray(fromDisk) && fromDisk.length > 0) {
@@ -8980,6 +9029,7 @@
       }
 
       function persistDeadlines() {
+        lastLocalDeadlinesWriteAt = Date.now();
         saveState();
         if (HAS_BRIDGE && window.AndroidBridge.saveDeadlines) {
           try { window.AndroidBridge.saveDeadlines(JSON.stringify(state.deadlines || [])); } catch (e) {}
@@ -9035,25 +9085,20 @@
       function renderFireplaceFlamesHtml(stage) {
         if (stage !== 'burning' && stage !== 'ultra') return '';
         const isUltra = stage === 'ultra';
-        const tongues = isUltra
-          ? [
-              { x: '10%', w: '32px', h: '50px', dur: '1.25s', delay: '-0.2s', op: '0.50' },
-              { x: '24%', w: '38px', h: '64px', dur: '1.05s', delay: '-0.6s', op: '0.58' },
-              { x: '40%', w: '36px', h: '58px', dur: '1.35s', delay: '-0.1s', op: '0.54' },
-              { x: '55%', w: '44px', h: '72px', dur: '1.15s', delay: '-0.8s', op: '0.62' },
-              { x: '71%', w: '36px', h: '60px', dur: '1.30s', delay: '-0.4s', op: '0.56' },
-              { x: '87%', w: '32px', h: '52px', dur: '1.10s', delay: '-0.9s', op: '0.50' }
-            ]
-          : [
-              { x: '14%', w: '22px', h: '28px', dur: '1.50s', delay: '-0.3s', op: '0.42' },
-              { x: '34%', w: '26px', h: '34px', dur: '1.35s', delay: '-0.7s', op: '0.48' },
-              { x: '54%', w: '24px', h: '32px', dur: '1.45s', delay: '-0.2s', op: '0.46' },
-              { x: '74%', w: '26px', h: '35px', dur: '1.25s', delay: '-0.9s', op: '0.48' },
-              { x: '90%', w: '20px', h: '26px', dur: '1.55s', delay: '-0.5s', op: '0.40' }
-            ];
-        return `<div class="dl-hearth ${isUltra ? 'is-ultra' : ''}" aria-hidden="true">${tongues.map((t) =>
-          `<span class="dl-tongue" style="--x:${t.x};--w:${t.w};--h:${t.h};--dur:${t.dur};--delay:${t.delay};--op:${t.op};"></span>`
-        ).join('')}</div>`;
+        const sparksHtml = isUltra
+          ? `<span class="dl-spark" style="--sx:18%;--sdx:8px;--sdur:1.7s;--sdel:-0.2s;"></span>
+             <span class="dl-spark" style="--sx:46%;--sdx:-10px;--sdur:2.0s;--sdel:-0.8s;"></span>
+             <span class="dl-spark" style="--sx:72%;--sdx:9px;--sdur:1.5s;--sdel:-1.1s;"></span>
+             <span class="dl-spark" style="--sx:86%;--sdx:-6px;--sdur:1.9s;--sdel:-0.5s;"></span>`
+          : '';
+        return `<div class="dl-hearth ${isUltra ? 'is-ultra' : ''}" aria-hidden="true">
+          <svg class="dl-fire-svg" viewBox="0 0 360 72" preserveAspectRatio="none">
+            <path class="dl-fire-back" d="M0,72 L0,46 C6,34 14,26 11,16 C22,22 28,34 32,44 C36,30 48,18 46,6 C58,18 64,32 66,46 C72,34 84,22 86,12 C96,24 102,36 106,48 C114,32 126,18 134,4 C140,20 148,34 152,46 C160,32 170,22 174,10 C184,24 190,36 196,48 C206,30 220,16 226,4 C232,20 238,34 244,46 C254,32 264,20 272,10 C278,24 284,36 290,48 C300,32 312,18 320,6 C326,22 334,34 340,46 C348,36 354,28 360,20 L360,72 Z" />
+            <path class="dl-fire-mid" d="M0,72 L0,54 C10,42 18,32 22,20 C30,30 34,42 40,52 C48,38 58,28 62,16 C70,30 76,42 82,54 C92,40 104,28 110,14 C118,28 124,40 130,52 C142,38 152,26 160,16 C168,30 174,42 182,54 C194,38 206,26 212,14 C220,30 228,42 236,54 C248,38 260,28 268,18 C276,32 284,44 292,54 C304,40 316,28 326,16 C334,30 342,42 350,52 C354,46 358,40 360,34 L360,72 Z" />
+            <path class="dl-fire-core" d="M0,72 L0,60 C14,50 26,40 32,30 C40,42 46,52 54,60 C66,48 78,38 88,28 C96,42 104,52 114,60 C128,48 142,36 150,26 C158,40 166,52 176,60 C190,48 204,38 214,28 C222,42 232,52 242,60 C256,48 270,38 280,28 C288,42 298,52 308,60 C322,48 336,40 346,30 C352,42 356,50 360,56 L360,72 Z" />
+          </svg>
+          ${sparksHtml}
+        </div>`;
       }
 
       function applyUltraFlameColor() {
@@ -9273,7 +9318,7 @@
         const doneTasks = tasks.filter((t) => t.done).length;
 
         const tasksHtml = tasks.length
-          ? `<div class="section-label" style="margin-top:4px;"><span>Чек-лист (удерживайте пункт)</span><span class="tabular">${doneTasks} из ${tasks.length}</span></div>
+          ? `<div class="section-label" style="margin-top:4px;"><span>Чек-лист (удерживайте пункт)</span><span class="tabular" id="dlTasksCounter">${doneTasks} из ${tasks.length}</span></div>
              <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;">
                ${tasks.map((t, idx) => `
                  <div class="dl-check-row ${t.done ? 'is-done' : ''}" data-toggle-dl-task="${idx}">
@@ -9316,14 +9361,15 @@
         $('sheetContent').querySelectorAll('[data-toggle-dl-task]').forEach((row) => {
           const idx = Number(row.dataset.toggleDlTask);
           const fill = row.querySelector('.dl-check-fill');
+          const box = row.querySelector('.dl-check-box');
           let tRaf = 0;
           let tStart = 0;
-          let tDone = false;
-          const TASK_HOLD_MS = 420;
+          let tLockedUntil = 0;
+          const TASK_HOLD_MS = 380;
 
-          function cancelTaskHold() {
-            if (tDone) return;
+          function resetFill() {
             cancelAnimationFrame(tRaf);
+            tRaf = 0;
             if (fill) fill.style.width = '0%';
           }
 
@@ -9332,13 +9378,21 @@
             const pct = Math.min(100, ((ts - tStart) / TASK_HOLD_MS) * 100);
             if (fill) fill.style.width = pct.toFixed(1) + '%';
             if (pct >= 100) {
-              tDone = true;
+              tLockedUntil = Date.now() + 260;
+              resetFill();
               if (dl.tasks && dl.tasks[idx]) {
-                dl.tasks[idx].done = !dl.tasks[idx].done;
+                const nextDone = !dl.tasks[idx].done;
+                dl.tasks[idx].done = nextDone;
+                row.classList.toggle('is-done', nextDone);
+                if (box) box.textContent = nextDone ? '✓' : '';
+                const cntEl = $('dlTasksCounter');
+                if (cntEl) {
+                  const doneNow = dl.tasks.filter((x) => x.done).length;
+                  cntEl.textContent = `${doneNow} из ${dl.tasks.length}`;
+                }
                 persistDeadlines();
                 renderDiary();
-                openDeadlineDetailSheet(dlId);
-                if (dl.tasks.every((x) => x.done)) {
+                if (nextDone && dl.tasks.every((x) => x.done)) {
                   showToast('Все пункты готовы — можно закрыть дедлайн!', 'success');
                 }
               }
@@ -9349,13 +9403,14 @@
 
           row.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (tDone) return;
+            if (Date.now() < tLockedUntil) return;
             tStart = 0;
+            cancelAnimationFrame(tRaf);
             tRaf = requestAnimationFrame(stepTaskHold);
           });
-          row.addEventListener('pointerup', cancelTaskHold);
-          row.addEventListener('pointerleave', cancelTaskHold);
-          row.addEventListener('pointercancel', cancelTaskHold);
+          row.addEventListener('pointerup', resetFill);
+          row.addEventListener('pointerleave', resetFill);
+          row.addEventListener('pointercancel', resetFill);
         });
 
         const holdBtn = $('holdCompleteBtn');
@@ -9557,7 +9612,6 @@
               <span>Активные дедлайны (${activeDl.length})</span>
               <div style="display:flex;align-items:center;gap:6px;">
                 ${state.ivt2612Unlocked ? '<button type="button" class="pill-btn" id="openFlameColorBtn" style="height:26px;font-size:11px;padding:0 10px;">🔥 Цвет</button>' : ''}
-                ${doneDl.length ? `<button type="button" class="pill-btn" id="toggleDoneDlBtn" style="height:26px;font-size:11px;padding:0 10px;">${state.showDoneDeadlines ? 'Скрыть готовые' : `Выполненные (${doneDl.length})`}</button>` : ''}
               </div>
             </div>
           `;
@@ -9602,7 +9656,7 @@
             html += '</div>';
           }
 
-          if (state.showDoneDeadlines && doneDl.length) {
+          if (doneDl.length) {
             html += `<div class="section-label" style="margin-top:16px;"><span>Выполненные (${doneDl.length})</span></div><div class="dl-list">`;
             doneDl.forEach((dl) => {
               html += `
@@ -9627,13 +9681,7 @@
 
           const emptyAdd = $('emptyAddDlBtn');
           if (emptyAdd) emptyAdd.addEventListener('click', () => openDeadlineEditorSheet(null));
-          const toggleDone = $('toggleDoneDlBtn');
-          if (toggleDone) {
-            toggleDone.addEventListener('click', () => {
-              state.showDoneDeadlines = !state.showDoneDeadlines;
-              renderDiary();
-            });
-          }
+          // Выполненные дедлайны отображаются всегда по умолчанию
           const flameBtn = $('openFlameColorBtn');
           if (flameBtn) flameBtn.addEventListener('click', openFlameColorPickerSheet);
 

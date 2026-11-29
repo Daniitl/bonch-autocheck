@@ -4021,7 +4021,7 @@
 
     .dl-card-inner {
       position: relative;
-      z-index: 2;
+      z-index: 3;
     }
 
     .dl-stage-calm {
@@ -4050,105 +4050,62 @@
       100% { transform: translateY(7px) scaleX(1.06); opacity: 1; }
     }
 
-    /* Stage 3: Burning (1 day left — natural fire colors, smaller sharp tongues) */
+    /* Stage 3: Burning (1 day left — natural fireplace flame) */
     .dl-stage-burning {
-      --flame-outer: #ea580c;
-      --flame-mid: #f97316;
-      --flame-core: #fde047;
+      padding-bottom: 26px;
       border-color: rgba(249, 115, 22, 0.46);
-      background: linear-gradient(0deg, rgba(249, 115, 22, 0.13) 0%, var(--surface) 62%);
+      background: linear-gradient(0deg, rgba(249, 115, 22, 0.12) 0%, var(--surface) 64%);
       box-shadow: 0 10px 26px -12px rgba(249, 115, 22, 0.44);
     }
 
-    /* Stage 4: Ultra-Burning (Today — taller sharp flames in profile/custom color) */
+    /* Stage 4: Ultra-Burning (Today — intense flame in profile/custom color) */
     .dl-stage-ultra {
       --flame-outer: var(--dl-ultra-color, var(--accent));
-      --flame-mid: color-mix(in srgb, var(--flame-outer) 72%, #ffffff);
-      --flame-core: color-mix(in srgb, var(--flame-outer) 30%, #ffffff);
+      padding-bottom: 36px;
       border-color: var(--flame-outer);
-      background: linear-gradient(0deg, color-mix(in srgb, var(--flame-outer) 18%, var(--surface)) 0%, var(--surface) 74%);
+      background: linear-gradient(0deg, color-mix(in srgb, var(--flame-outer) 16%, var(--surface)) 0%, var(--surface) 74%);
       box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--flame-outer) 58%, transparent);
     }
 
-    .dl-hearth {
+    /* Плотный фон у плашки статуса, чтобы огонь никогда её не перекрывал */
+    .dl-stage-burning .dl-top .badge,
+    .dl-stage-ultra .dl-top .badge {
+      position: relative;
+      z-index: 4;
+      background: var(--surface-elevated);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .dl-stage-burning .dl-top .badge {
+      border: 1px solid rgba(249, 115, 22, 0.36);
+      color: #ea580c;
+    }
+
+    [data-theme="dark"] .dl-stage-burning .dl-top .badge {
+      color: #fb923c;
+    }
+
+    .dl-stage-ultra .dl-top .badge {
+      border: 1px solid color-mix(in srgb, var(--flame-outer) 45%, transparent);
+      color: var(--flame-outer);
+    }
+
+    .dl-fire-canvas {
       position: absolute;
-      left: -4px;
-      right: -4px;
-      bottom: -2px;
-      height: 36px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 44px;
+      display: block;
       pointer-events: none;
       z-index: 1;
-      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to top, #000 66%, transparent 100%);
+      mask-image: linear-gradient(to top, #000 66%, transparent 100%);
     }
 
-    .dl-hearth.is-ultra {
-      height: 64px;
-    }
-
-    .dl-fire-svg {
-      position: absolute;
-      left: -6%;
-      bottom: 0;
-      width: 112%;
-      height: 100%;
-      display: block;
-    }
-
-    .dl-fire-back {
-      fill: var(--flame-outer);
-      opacity: 0.40;
-      transform-origin: 50% 100%;
-      animation: dlFireLickA 1.6s ease-in-out infinite alternate;
-    }
-
-    .dl-fire-mid {
-      fill: var(--flame-mid);
-      opacity: 0.46;
-      transform-origin: 50% 100%;
-      animation: dlFireLickB 1.25s ease-in-out infinite alternate;
-    }
-
-    .dl-fire-core {
-      fill: var(--flame-core);
-      opacity: 0.50;
-      transform-origin: 50% 100%;
-      animation: dlFireLickC 0.95s ease-in-out infinite alternate;
-    }
-
-    @keyframes dlFireLickA {
-      0%   { transform: translateX(-2.2%) scaleY(0.90) skewX(-2.5deg); }
-      50%  { transform: translateX(1.6%) scaleY(1.08) skewX(2deg); }
-      100% { transform: translateX(-1.2%) scaleY(0.98) skewX(-1.5deg); }
-    }
-
-    @keyframes dlFireLickB {
-      0%   { transform: translateX(2.4%) scaleY(1.06) skewX(2.5deg); }
-      50%  { transform: translateX(-1.8%) scaleY(0.88) skewX(-2deg); }
-      100% { transform: translateX(1.2%) scaleY(1.10) skewX(1.5deg); }
-    }
-
-    @keyframes dlFireLickC {
-      0%   { transform: translateX(-1.2%) scaleY(0.92); }
-      100% { transform: translateX(1.4%) scaleY(1.12); }
-    }
-
-    .dl-spark {
-      position: absolute;
-      bottom: 8px;
-      left: var(--sx, 50%);
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: var(--flame-core);
-      box-shadow: 0 0 6px var(--flame-outer);
-      opacity: 0;
-      animation: dlSparkRise var(--sdur, 1.8s) ease-out var(--sdel, 0s) infinite;
-    }
-
-    @keyframes dlSparkRise {
-      0%   { transform: translate(0, 0) scale(0.7); opacity: 0; }
-      20%  { opacity: 0.9; }
-      100% { transform: translate(var(--sdx, 8px), -48px) scale(0.2); opacity: 0; }
+    .dl-fire-canvas.is-ultra {
+      height: 62px;
     }
 
     /* Stage 5: Ember (Overdue — distinct dark charred/ash tone with subtle glowing coal) */
@@ -9084,22 +9041,380 @@
 
       function renderFireplaceFlamesHtml(stage) {
         if (stage !== 'burning' && stage !== 'ultra') return '';
-        const isUltra = stage === 'ultra';
-        const sparksHtml = isUltra
-          ? `<span class="dl-spark" style="--sx:18%;--sdx:8px;--sdur:1.7s;--sdel:-0.2s;"></span>
-             <span class="dl-spark" style="--sx:46%;--sdx:-10px;--sdur:2.0s;--sdel:-0.8s;"></span>
-             <span class="dl-spark" style="--sx:72%;--sdx:9px;--sdur:1.5s;--sdel:-1.1s;"></span>
-             <span class="dl-spark" style="--sx:86%;--sdx:-6px;--sdur:1.9s;--sdel:-0.5s;"></span>`
-          : '';
-        return `<div class="dl-hearth ${isUltra ? 'is-ultra' : ''}" aria-hidden="true">
-          <svg class="dl-fire-svg" viewBox="0 0 360 72" preserveAspectRatio="none">
-            <path class="dl-fire-back" d="M0,72 L0,46 C6,34 14,26 11,16 C22,22 28,34 32,44 C36,30 48,18 46,6 C58,18 64,32 66,46 C72,34 84,22 86,12 C96,24 102,36 106,48 C114,32 126,18 134,4 C140,20 148,34 152,46 C160,32 170,22 174,10 C184,24 190,36 196,48 C206,30 220,16 226,4 C232,20 238,34 244,46 C254,32 264,20 272,10 C278,24 284,36 290,48 C300,32 312,18 320,6 C326,22 334,34 340,46 C348,36 354,28 360,20 L360,72 Z" />
-            <path class="dl-fire-mid" d="M0,72 L0,54 C10,42 18,32 22,20 C30,30 34,42 40,52 C48,38 58,28 62,16 C70,30 76,42 82,54 C92,40 104,28 110,14 C118,28 124,40 130,52 C142,38 152,26 160,16 C168,30 174,42 182,54 C194,38 206,26 212,14 C220,30 228,42 236,54 C248,38 260,28 268,18 C276,32 284,44 292,54 C304,40 316,28 326,16 C334,30 342,42 350,52 C354,46 358,40 360,34 L360,72 Z" />
-            <path class="dl-fire-core" d="M0,72 L0,60 C14,50 26,40 32,30 C40,42 46,52 54,60 C66,48 78,38 88,28 C96,42 104,52 114,60 C128,48 142,36 150,26 C158,40 166,52 176,60 C190,48 204,38 214,28 C222,42 232,52 242,60 C256,48 270,38 280,28 C288,42 298,52 308,60 C322,48 336,40 346,30 C352,42 356,50 360,56 L360,72 Z" />
-          </svg>
-          ${sparksHtml}
-        </div>`;
+        return `<canvas class="dl-fire-canvas ${stage === 'ultra' ? 'is-ultra' : ''}" data-fire-stage="${stage}" aria-hidden="true"></canvas>`;
       }
+
+      const DeadlineFireEngine = (() => {
+        let instances = [];
+        let rafId = 0;
+        let lastFrameTs = 0;
+        const FRAME_INTERVAL_MS = 32; // ~31 FPS: плавно и бережёт батарею
+
+        function parseCssColorToRgb(raw) {
+          const s = String(raw || '').trim();
+          const hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+          if (hex) {
+            let h = hex[1];
+            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+          }
+          const rgb = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+          if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+          return [124, 58, 237];
+        }
+
+        function rgbToHsl(r, g, b) {
+          r /= 255; g /= 255; b /= 255;
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          let h = 0, s = 0;
+          const l = (max + min) / 2;
+          if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+            else if (max === g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            h *= 60;
+          }
+          return [h, s * 100, l * 100];
+        }
+
+        function hslStr(h, s, l, a) {
+          const hh = ((h % 360) + 360) % 360;
+          const ss = Math.max(0, Math.min(100, s)).toFixed(1);
+          const ll = Math.max(0, Math.min(100, l)).toFixed(1);
+          return `hsla(${hh.toFixed(1)}, ${ss}%, ${ll}%, ${a.toFixed(3)})`;
+        }
+
+        function getPalette(stage, isDark) {
+          if (stage !== 'ultra') {
+            return isDark
+              ? {
+                  glow: (a) => `rgba(234, 88, 12, ${a.toFixed(3)})`,
+                  outer: (a) => `rgba(220, 38, 38, ${a.toFixed(3)})`,
+                  mid: (a) => `rgba(249, 115, 22, ${a.toFixed(3)})`,
+                  core: (a) => `rgba(254, 240, 138, ${a.toFixed(3)})`,
+                  spark: (a) => `rgba(254, 243, 199, ${a.toFixed(3)})`
+                }
+              : {
+                  glow: (a) => `rgba(234, 88, 12, ${(a * 0.85).toFixed(3)})`,
+                  outer: (a) => `rgba(220, 38, 38, ${a.toFixed(3)})`,
+                  mid: (a) => `rgba(249, 115, 22, ${a.toFixed(3)})`,
+                  core: (a) => `rgba(250, 204, 21, ${a.toFixed(3)})`,
+                  spark: (a) => `rgba(234, 88, 12, ${a.toFixed(3)})`
+                };
+          }
+
+          const cs = getComputedStyle(document.documentElement);
+          const raw = (cs.getPropertyValue('--dl-ultra-color') || '').trim()
+            || (cs.getPropertyValue('--accent') || '').trim()
+            || '#7c3aed';
+          const [r, g, b] = parseCssColorToRgb(raw);
+          const [h, s] = rgbToHsl(r, g, b);
+          const isMono = s < 8;
+
+          if (isMono) {
+            return isDark
+              ? {
+                  glow: (a) => `rgba(212, 212, 216, ${(a * 0.7).toFixed(3)})`,
+                  outer: (a) => `rgba(161, 161, 170, ${a.toFixed(3)})`,
+                  mid: (a) => `rgba(228, 228, 231, ${a.toFixed(3)})`,
+                  core: (a) => `rgba(255, 255, 255, ${a.toFixed(3)})`,
+                  spark: (a) => `rgba(255, 255, 255, ${a.toFixed(3)})`
+                }
+              : {
+                  glow: (a) => `rgba(82, 82, 91, ${(a * 0.7).toFixed(3)})`,
+                  outer: (a) => `rgba(39, 39, 42, ${a.toFixed(3)})`,
+                  mid: (a) => `rgba(113, 113, 122, ${a.toFixed(3)})`,
+                  core: (a) => `rgba(212, 212, 216, ${a.toFixed(3)})`,
+                  spark: (a) => `rgba(63, 63, 70, ${a.toFixed(3)})`
+                };
+          }
+
+          const sat = Math.max(78, Math.min(98, s + 12));
+          return isDark
+            ? {
+                glow: (a) => hslStr(h - 10, sat, 46, a),
+                outer: (a) => hslStr(h - 12, sat, 44, a),
+                mid: (a) => hslStr(h, sat, 58, a),
+                core: (a) => hslStr(h + 14, Math.min(100, sat + 5), 86, a),
+                spark: (a) => hslStr(h + 16, 100, 90, a)
+              }
+            : {
+                glow: (a) => hslStr(h - 8, sat, 44, a * 0.85),
+                outer: (a) => hslStr(h - 12, sat, 40, a),
+                mid: (a) => hslStr(h, sat, 52, a),
+                core: (a) => hslStr(h + 16, sat, 72, a),
+                spark: (a) => hslStr(h - 4, sat, 46, a)
+              };
+        }
+
+        function createInstance(canvas) {
+          const isUltra = canvas.dataset.fireStage === 'ultra';
+          const ctx = canvas.getContext('2d');
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const w = Math.max(180, canvas.clientWidth || 320);
+          const h = Math.max(36, canvas.clientHeight || (isUltra ? 62 : 44));
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          // Живые органические языки пламени (S-кривые Безье)
+          const tongueCount = isUltra ? 19 : 14;
+          const tongues = [];
+          for (let i = 0; i < tongueCount; i++) {
+            const normX = (i + 0.5) / tongueCount;
+            tongues.push({
+              x: (normX + (Math.random() - 0.5) * 0.05) * w,
+              baseW: (isUltra ? 20 : 16) + Math.random() * (isUltra ? 16 : 12),
+              maxH: h * ((isUltra ? 0.52 : 0.44) + Math.random() * (isUltra ? 0.40 : 0.34)),
+              phase: Math.random() * Math.PI * 2,
+              speed: (isUltra ? 3.2 : 2.3) + Math.random() * 2.1,
+              swayAmp: (isUltra ? 9 : 6) + Math.random() * 7,
+              layer: i % 3 // 0 = внешний, 1 = средний, 2 = горячее ядро
+            });
+          }
+
+          // Конвекционные всполохи (поднимающиеся язычки-капли)
+          const wispCount = isUltra ? 26 : 16;
+          const wisps = [];
+          function spawnWisp(randomProgress) {
+            return {
+              x: Math.random() * w,
+              y: randomProgress ? h - Math.random() * h * 0.72 : h + 4 + Math.random() * 6,
+              vy: (isUltra ? 26 : 18) + Math.random() * (isUltra ? 24 : 14),
+              rx: (isUltra ? 7 : 5.5) + Math.random() * (isUltra ? 7 : 5),
+              ry: (isUltra ? 13 : 9) + Math.random() * (isUltra ? 10 : 7),
+              life: randomProgress ? Math.random() : 0,
+              lifeSpeed: (isUltra ? 0.75 : 0.62) + Math.random() * 0.55,
+              phase: Math.random() * Math.PI * 2,
+              drift: (Math.random() - 0.5) * 14
+            };
+          }
+          for (let i = 0; i < wispCount; i++) wisps.push(spawnWisp(true));
+
+          // Искры с хвостиками
+          const sparkCount = isUltra ? 14 : 4;
+          const sparks = [];
+          function spawnSpark(randomY) {
+            return {
+              x: 10 + Math.random() * Math.max(20, w - 20),
+              y: randomY ? h - Math.random() * h * 0.85 : h - 4 - Math.random() * 10,
+              vx: (Math.random() - 0.5) * 16,
+              vy: (isUltra ? 28 : 18) + Math.random() * 26,
+              r: (isUltra ? 1.1 : 0.9) + Math.random() * 1.2,
+              life: randomY ? Math.random() : 0,
+              lifeSpeed: 0.55 + Math.random() * 0.65,
+              phase: Math.random() * Math.PI * 2
+            };
+          }
+          for (let i = 0; i < sparkCount; i++) sparks.push(spawnSpark(true));
+
+          return { canvas, ctx, w, h, dpr, isUltra, tongues, wisps, sparks, spawnWisp, spawnSpark };
+        }
+
+        function drawTongue(ctx, x, baseY, halfW, height, bend1, tipShift, fillStyle) {
+          const tipX = x + tipShift;
+          const tipY = baseY - height;
+          ctx.beginPath();
+          ctx.moveTo(x - halfW, baseY + 3);
+          ctx.bezierCurveTo(
+            x - halfW * 1.05 + bend1 * 0.45, baseY - height * 0.34,
+            x - halfW * 0.28 + bend1, baseY - height * 0.72,
+            tipX, tipY
+          );
+          ctx.bezierCurveTo(
+            x + halfW * 0.34 + bend1 * 0.85, baseY - height * 0.68,
+            x + halfW * 1.02 + bend1 * 0.35, baseY - height * 0.30,
+            x + halfW, baseY + 3
+          );
+          ctx.closePath();
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+
+        function renderInstance(inst, t, dt, isDark) {
+          const { canvas, ctx, isUltra, tongues, wisps, sparks } = inst;
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width < 10 || rect.bottom < -20 || rect.top > window.innerHeight + 20) return;
+
+          if (Math.abs(rect.width - inst.w) > 8) {
+            inst.w = Math.round(rect.width);
+            canvas.width = Math.round(inst.w * inst.dpr);
+            ctx.setTransform(inst.dpr, 0, 0, inst.dpr, 0, 0);
+          }
+
+          const w = inst.w;
+          const h = inst.h;
+          const pal = getPalette(isUltra ? 'ultra' : 'burning', isDark);
+
+          ctx.clearRect(0, 0, w, h);
+
+          // 1. Тёплое пульсирующее основание (жар у кромки)
+          const pulse = 0.88 + Math.sin(t * 4.2) * 0.12;
+          const baseGrad = ctx.createLinearGradient(0, h, 0, h * 0.18);
+          baseGrad.addColorStop(0, pal.glow((isDark ? 0.50 : 0.34) * pulse));
+          baseGrad.addColorStop(0.55, pal.glow((isDark ? 0.16 : 0.11) * pulse));
+          baseGrad.addColorStop(1, pal.glow(0));
+          ctx.fillStyle = baseGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // В тёмной теме включаем аддитивное свечение, в светлой — сочное наложение
+          ctx.globalCompositeOperation = isDark ? 'lighter' : 'source-over';
+
+          // 2. Внешний и средний слои живых языков пламени
+          for (let pass = 0; pass < 3; pass++) {
+            for (let i = 0; i < tongues.length; i++) {
+              const tg = tongues[i];
+              if (pass === 2 && tg.layer !== 2) continue;
+              if (pass === 1 && tg.layer === 2) continue;
+
+              const wave1 = Math.sin(t * tg.speed + tg.phase);
+              const wave2 = Math.sin(t * (tg.speed * 1.73) + tg.phase * 1.9);
+              const breath = 0.78 + 0.22 * (wave1 * 0.65 + wave2 * 0.35);
+
+              const layerScaleH = pass === 0 ? 1.0 : (pass === 1 ? 0.78 : 0.50);
+              const layerScaleW = pass === 0 ? 1.08 : (pass === 1 ? 0.78 : 0.52);
+
+              const curH = tg.maxH * breath * layerScaleH;
+              const halfW = tg.baseW * 0.5 * layerScaleW;
+              const bend1 = (wave1 * 0.65 + wave2 * 0.35) * tg.swayAmp * (pass === 2 ? 0.55 : 1);
+              const tipShift = (wave2 * 0.7 - wave1 * 0.45) * tg.swayAmp * (pass === 2 ? 0.65 : 1.15);
+
+              const grad = ctx.createLinearGradient(tg.x, h, tg.x + tipShift, h - curH);
+              if (pass === 0) {
+                grad.addColorStop(0, pal.outer(isDark ? 0.56 : 0.50));
+                grad.addColorStop(0.55, pal.mid(isDark ? 0.34 : 0.32));
+                grad.addColorStop(1, pal.outer(0));
+              } else if (pass === 1) {
+                grad.addColorStop(0, pal.mid(isDark ? 0.62 : 0.54));
+                grad.addColorStop(0.6, pal.core(isDark ? 0.28 : 0.26));
+                grad.addColorStop(1, pal.mid(0));
+              } else {
+                grad.addColorStop(0, pal.core(isDark ? 0.76 : 0.66));
+                grad.addColorStop(0.55, pal.core(isDark ? 0.36 : 0.30));
+                grad.addColorStop(1, pal.core(0));
+              }
+
+              drawTongue(ctx, tg.x, h, halfW, curH, bend1, tipShift, grad);
+            }
+          }
+
+          // 3. Конвекционные всполохи, поднимающиеся вверх и тающие
+          for (let i = 0; i < wisps.length; i++) {
+            const p = wisps[i];
+            p.life += dt * p.lifeSpeed;
+            if (p.life >= 1) {
+              wisps[i] = inst.spawnWisp(false);
+              continue;
+            }
+            p.y -= p.vy * dt;
+            const sway = Math.sin(t * 4.5 + p.phase + p.life * 4) * (isUltra ? 16 : 11);
+            p.x += (p.drift + sway) * dt;
+
+            const k = 1 - p.life;
+            const alpha = Math.sin(p.life * Math.PI) * (isDark ? 0.36 : 0.30);
+            const rx = Math.max(1.5, p.rx * (0.35 + k * 0.75));
+            const ry = Math.max(3, p.ry * (0.45 + k * 0.75));
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.scale(1, ry / rx);
+            const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+            if (p.life < 0.35) {
+              rg.addColorStop(0, pal.core(alpha * 1.15));
+              rg.addColorStop(0.55, pal.mid(alpha * 0.65));
+              rg.addColorStop(1, pal.mid(0));
+            } else {
+              rg.addColorStop(0, pal.mid(alpha));
+              rg.addColorStop(0.6, pal.outer(alpha * 0.45));
+              rg.addColorStop(1, pal.outer(0));
+            }
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(0, 0, rx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 4. Летящие искры с коротким хвостиком
+          for (let i = 0; i < sparks.length; i++) {
+            const sp = sparks[i];
+            sp.life += dt * sp.lifeSpeed;
+            if (sp.life >= 1 || sp.y < 3) {
+              sparks[i] = inst.spawnSpark(false);
+              continue;
+            }
+            const prevX = sp.x;
+            const prevY = sp.y;
+            sp.x += (sp.vx + Math.sin(t * 6 + sp.phase) * 14) * dt;
+            sp.y -= sp.vy * dt;
+
+            const alpha = Math.sin(sp.life * Math.PI) * (isDark ? 0.95 : 0.82);
+            ctx.strokeStyle = pal.spark(alpha);
+            ctx.lineWidth = sp.r * 1.25;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(prevX, prevY);
+            ctx.lineTo(sp.x, sp.y);
+            ctx.stroke();
+          }
+
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function tick(ts) {
+          if (!instances.length || document.hidden || state.activeTab !== 'diary' || state.diarySubTab !== 'deadlines') {
+            rafId = 0;
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+          if (ts - lastFrameTs < FRAME_INTERVAL_MS) return;
+          const dt = Math.min(0.06, Math.max(0.012, (ts - lastFrameTs) / 1000 || 0.032));
+          lastFrameTs = ts;
+          const t = ts * 0.001;
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+          for (let i = instances.length - 1; i >= 0; i--) {
+            if (!instances[i].canvas.isConnected) {
+              instances.splice(i, 1);
+              continue;
+            }
+            renderInstance(instances[i], t, dt, isDark);
+          }
+          if (!instances.length) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+
+        function stop() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          instances = [];
+        }
+
+        function syncCanvases() {
+          stop();
+          if (document.hidden || state.activeTab !== 'diary' || state.diarySubTab !== 'deadlines') return;
+          const root = $('diaryContent');
+          if (!root) return;
+          const nodes = root.querySelectorAll('canvas.dl-fire-canvas');
+          if (!nodes.length) return;
+          nodes.forEach((c) => instances.push(createInstance(c)));
+          lastFrameTs = 0;
+          rafId = requestAnimationFrame(tick);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) stop();
+          else syncCanvases();
+        });
+
+        return { syncCanvases, stop };
+      })();
 
       function applyUltraFlameColor() {
         if (state.ivt2612Unlocked && state.ultraFlameColor) {
@@ -9688,9 +10003,11 @@
           container.querySelectorAll('[data-open-dl]').forEach((card) => {
             card.addEventListener('click', () => openDeadlineDetailSheet(card.dataset.openDl));
           });
+          requestAnimationFrame(() => DeadlineFireEngine.syncCanvases());
           return;
         }
 
+        DeadlineFireEngine.stop();
         const list = Array.isArray(state.diary) ? state.diary : [];
 
         if (!list.length) {
@@ -10981,8 +11298,12 @@
         if (tabName === 'schedule') {
           requestAnimationFrame(() => scrollToGlobalDay(state.activeGlobalDayIdx, false));
         }
+        if (tabName === 'diary' && state.deadlinesEnabled && state.diarySubTab === 'deadlines') {
+          requestAnimationFrame(() => DeadlineFireEngine.syncCanvases());
+        } else {
+          DeadlineFireEngine.stop();
+        }
       }
-
       document.querySelectorAll('.dock-item').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });

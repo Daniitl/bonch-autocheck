@@ -69,7 +69,35 @@ public class ScheduleManager {
     public void loadCachedFromStorage(AppStorage storage) {
         semesterDaysArray = storage.readJsonArray(AppStorage.FILE_SEMESTER_DAYS);
         smartCatalogArray = storage.readJsonArray(AppStorage.FILE_SMART_CATALOG);
+        restoreCheckedTodayFromStorage(storage);
         recalculateTodayIndex(storage);
+    }
+
+    private void restoreCheckedTodayFromStorage(AppStorage storage) {
+        try {
+            String todayStr = new SimpleDateFormat("dd.MM.yyyy", Locale.US).format(new Date());
+            JSONObject store = storage.getCheckedTodayStore(todayStr);
+            JSONObject items = store.optJSONObject("items");
+            if (items == null) return;
+            java.util.Iterator<String> keys = items.keys();
+            while (keys.hasNext()) {
+                JSONObject rec = items.optJSONObject(keys.next());
+                if (rec == null) continue;
+                String st = rec.optString("startTime", "").trim();
+                String ct = rec.optString("time", "").trim();
+                String by = rec.optString("by", "").trim();
+                String rid = rec.optString("raspId", "").trim();
+                if (!st.isEmpty()) {
+                    completedWindowsToday.add(st);
+                    waitingTeacherToday.remove(st);
+                    if (!ct.isEmpty()) checkInTimeByStart.put(st, ct);
+                    if (!by.isEmpty()) checkInByMap.put(st, by);
+                }
+                if (!rid.isEmpty()) {
+                    markedRaspIdsToday.add(rid);
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     public boolean needsSemesterScan() {
@@ -873,7 +901,10 @@ public class ScheduleManager {
                         checkInTimeByStart.put(startTime, nowStr);
                         checkInByMap.put(startTime, "manual");
                     }
+                    String todayStr = new SimpleDateFormat("dd.MM.yyyy", Locale.US).format(new Date());
+                    storage.markCheckedToday(todayStr, startTime, subjectTitle, nowStr, "manual", raspId);
                     markLessonCheckedInCache(storage, startTime, subjectTitle, nowStr, "manual");
+                    syncTodayRealStartTimes(storage);
                     storage.addLog("✅ Ручная отметка выполнена: " + subjectTitle + " (" + nowStr + ")");
                     return true;
                 }
@@ -904,7 +935,10 @@ public class ScheduleManager {
                             checkInTimeByStart.put(startTime, nowStr);
                             checkInByMap.put(startTime, "manual");
                         }
+                        String todayStr = new SimpleDateFormat("dd.MM.yyyy", Locale.US).format(new Date());
+                        storage.markCheckedToday(todayStr, startTime, subjectTitle, nowStr, "manual", foundRasp);
                         markLessonCheckedInCache(storage, startTime, subjectTitle, nowStr, "manual");
+                        syncTodayRealStartTimes(storage);
                         storage.addLog("✅ Ручная отметка выполнена: " + subjectTitle + " (" + nowStr + ")");
                         return true;
                     }
@@ -1089,11 +1123,16 @@ public class ScheduleManager {
                 String btnAppearTime = wm.find() ? wm.group(1) : null;
 
                 String lowerRow = rowText.toLowerCase(Locale.ROOT);
-                boolean waitingForTeacher = lowerRow.contains("ждем начала от преподавателя")
-                                         || lowerRow.contains("ждём начала от преподавателя");
                 boolean alreadyInHtml = lowerRow.contains("вы присутствуете")
                                      || lowerRow.contains("отмечен")
                                      || lowerRow.contains("присутствует");
+                boolean waitingForTeacher = !alreadyInHtml && raspId == null && (
+                    lowerRow.contains("ждем начала")
+                    || lowerRow.contains("ждём начала")
+                    || lowerRow.contains("преподаватель не начал")
+                    || lowerRow.contains("занятие не начато")
+                    || lowerRow.contains("занятие не началось")
+                );
 
                 for (ParsedRowDetails structured : variants) {
                     if ("Предмет".equals(structured.subject)) continue;
@@ -1135,22 +1174,43 @@ public class ScheduleManager {
                         }
                     }
 
+                    JSONObject persistedRec = todayStr.equals(curDateStr)
+                        ? storage.findCheckedTodayRecord(todayStr, startTime, structured.subject)
+                        : null;
                     boolean hasTimeAppeared = (startedAt != null && raspId == null && !waitingForTeacher);
                     boolean isLessonDone = alreadyInHtml
                                         || hasTimeAppeared
-                                        || (raspId != null && markedRaspIdsToday.contains(raspId));
+                                        || persistedRec != null
+                                        || (raspId != null && markedRaspIdsToday.contains(raspId))
+                                        || (todayStr.equals(curDateStr) && allowedBySubgroup && completedWindowsToday.contains(startTime));
 
-                    String displayCheckTime = checkInTimeByStart.get(startTime);
-                    if (displayCheckTime == null && startedAt != null) displayCheckTime = startedAt;
-                    if (isLessonDone && displayCheckTime == null) {
+                    String displayCheckTime = persistedRec != null ? persistedRec.optString("time", "") : "";
+                    if (displayCheckTime.isEmpty() && checkInTimeByStart.containsKey(startTime)) {
+                        displayCheckTime = checkInTimeByStart.get(startTime);
+                    }
+                    if ((displayCheckTime == null || displayCheckTime.isEmpty()) && startedAt != null) {
+                        displayCheckTime = startedAt;
+                    }
+                    if (isLessonDone && (displayCheckTime == null || displayCheckTime.isEmpty())) {
                         displayCheckTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
+                    }
+
+                    String checkedByVal = persistedRec != null ? persistedRec.optString("by", "") : "";
+                    if (checkedByVal.isEmpty() && checkInByMap.containsKey(startTime)) {
+                        checkedByVal = checkInByMap.get(startTime);
+                    }
+                    if (checkedByVal.isEmpty() && isLessonDone) {
+                        checkedByVal = "auto";
                     }
 
                     if (todayStr.equals(curDateStr) && allowedBySubgroup) {
                         if (isLessonDone) {
                             completedWindowsToday.add(startTime);
                             waitingTeacherToday.remove(startTime);
-                            if (displayCheckTime != null) checkInTimeByStart.put(startTime, displayCheckTime);
+                            if (displayCheckTime != null && !displayCheckTime.isEmpty()) {
+                                checkInTimeByStart.put(startTime, displayCheckTime);
+                            }
+                            storage.markCheckedToday(todayStr, startTime, structured.subject, displayCheckTime, checkedByVal, raspId);
                         } else if (waitingForTeacher) {
                             waitingTeacherToday.add(startTime);
                         } else {
@@ -1170,7 +1230,7 @@ public class ScheduleManager {
                     item.put("raspId", raspId != null ? raspId : "");
                     item.put("weekId", weekId != null ? weekId : "");
                     item.put("checked", isLessonDone);
-                    item.put("checkedBy", checkInByMap.containsKey(startTime) ? checkInByMap.get(startTime) : (isLessonDone ? "auto" : ""));
+                    item.put("checkedBy", checkedByVal);
                     item.put("waitingTeacher", waitingForTeacher && !isLessonDone);
                     item.put("checkTime", displayCheckTime != null ? displayCheckTime : "");
                     item.put("waitBtnTime", btnAppearTime != null ? btnAppearTime : "");
@@ -1432,16 +1492,34 @@ public class ScheduleManager {
                             Matcher wm = waitBtnPattern.matcher(rowText);
                             String waitBtn = wm.find() ? wm.group(1) : "";
                             String lowerRow = rowText.toLowerCase(Locale.ROOT);
-                            boolean waitingT = lowerRow.contains("ждем начала от преподавателя")
-                                            || lowerRow.contains("ждём начала от преподавателя");
-                            boolean done = lowerRow.contains("вы присутствуете")
+                            JSONObject persistedRec = todayStr.equals(curDateStr)
+                                ? storage.findCheckedTodayRecord(todayStr, startTime, det.subject)
+                                : null;
+                            boolean htmlChecked = lowerRow.contains("вы присутствуете")
                                         || lowerRow.contains("отмечен")
-                                        || lowerRow.contains("присутствует")
+                                        || lowerRow.contains("присутствует");
+                            boolean waitingT = !htmlChecked && raspId.isEmpty() && (
+                                lowerRow.contains("ждем начала")
+                                || lowerRow.contains("ждём начала")
+                                || lowerRow.contains("преподаватель не начал")
+                                || lowerRow.contains("занятие не начато")
+                                || lowerRow.contains("занятие не началось")
+                            );
+                            boolean done = htmlChecked
                                         || (!startedAt.isEmpty() && !waitingT)
+                                        || persistedRec != null
                                         || (todayStr.equals(curDateStr) && (completedWindowsToday.contains(startTime) || (!raspId.isEmpty() && markedRaspIdsToday.contains(raspId))));
-                            String finalCheckTime = !startedAt.isEmpty()
-                                ? startedAt
-                                : (todayStr.equals(curDateStr) && checkInTimeByStart.containsKey(startTime) ? checkInTimeByStart.get(startTime) : "");
+                            String finalCheckTime = persistedRec != null ? persistedRec.optString("time", "") : "";
+                            if (finalCheckTime.isEmpty()) {
+                                finalCheckTime = !startedAt.isEmpty()
+                                    ? startedAt
+                                    : (todayStr.equals(curDateStr) && checkInTimeByStart.containsKey(startTime) ? checkInTimeByStart.get(startTime) : "");
+                            }
+                            String checkedByVal = persistedRec != null ? persistedRec.optString("by", "") : "";
+                            if (checkedByVal.isEmpty() && todayStr.equals(curDateStr) && checkInByMap.containsKey(startTime)) {
+                                checkedByVal = checkInByMap.get(startTime);
+                            }
+                            if (checkedByVal.isEmpty() && done) checkedByVal = "auto";
 
                             JSONObject lesObj = new JSONObject();
                             lesObj.put("time", timeRange);
@@ -1455,7 +1533,7 @@ public class ScheduleManager {
                             lesObj.put("raspId", raspId);
                             lesObj.put("weekId", weekId);
                             lesObj.put("checked", done);
-                            lesObj.put("checkedBy", done ? "auto" : "");
+                            lesObj.put("checkedBy", checkedByVal);
                             lesObj.put("waitingTeacher", waitingT && !done);
                             lesObj.put("checkTime", finalCheckTime);
                             lesObj.put("waitBtnTime", waitBtn);

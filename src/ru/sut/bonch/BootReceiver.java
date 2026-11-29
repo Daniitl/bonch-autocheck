@@ -14,8 +14,13 @@ public class BootReceiver extends BroadcastReceiver {
             NotificationHelper.fireDueNotesAndReschedule(context, storage);
             return;
         }
+        if (NotificationHelper.ACTION_DEADLINE_CHECK.equals(action)) {
+            NotificationHelper.checkDeadlinesAndReschedule(context, storage);
+            return;
+        }
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             NotificationHelper.rescheduleNoteAlarms(context, storage);
+            NotificationHelper.checkDeadlinesAndReschedule(context, storage);
         }
         if (storage.isDaemonEnabled()) {
             Intent svc = new Intent(context, BonchBackgroundDaemon.class);

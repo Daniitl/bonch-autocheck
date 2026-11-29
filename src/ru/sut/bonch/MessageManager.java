@@ -5,6 +5,9 @@ import java.io.File;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -129,9 +132,9 @@ public class MessageManager {
         boolean manualTrigger
     ) {
         try {
-            String pageUrl = SutApiClient.MESSAGE_IN_URL;
-            String html = fetchExactPage(api, storage, login, password, pageUrl);
-            if (html.isEmpty()) {
+            String inHtml = fetchExactPage(api, storage, login, password, SutApiClient.MESSAGE_IN_URL);
+            String outHtml = fetchExactPage(api, storage, login, password, SutApiClient.MESSAGE_OUT_URL);
+            if (inHtml.isEmpty() && outHtml.isEmpty()) {
                 return storage.readJsonArray(AppStorage.FILE_MESSAGES).length();
             }
 
@@ -177,217 +180,27 @@ public class MessageManager {
 
             Map<String, JSONObject> threadsBySender = new LinkedHashMap<>();
             List<String[]> newMessageAlerts = new ArrayList<>();
+            int[] fetchedDetailsCounter = new int[]{0};
+            int maxDetailsPerPass = manualTrigger ? 80 : 35;
 
-            Pattern trPat = Pattern.compile("<tr([^>]*)>(.*?)</tr>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
-            Pattern tdPat = Pattern.compile("<t[dh][^>]*>(.*?)</t[dh]>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
-            Pattern linkPat = Pattern.compile("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
-            Pattern datePat = Pattern.compile("(\\d{2}[-.]\\d{2}(?:[-.]\\d{2,4})?(?:\\s+\\d{1,2}:\\d{2}(?::\\d{2})?)?|\\d{1,2}:\\d{2})");
-            Pattern fioPat = Pattern.compile("([А-ЯЁ][а-яё\\-]+\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.|[А-ЯЁ][а-яё\\-]+\\s+[А-ЯЁ][а-яё]+(?:\\s+[А-ЯЁ][а-яё]+)?)");
-
-            String sanitizedHtml = stripScriptsAndStyles(html);
-            boolean hasServerRowIds = TR_ID_PAT.matcher(sanitizedHtml).find()
-                || TR_CLICK_PAT.matcher(sanitizedHtml).find();
-
-            Matcher trMat = trPat.matcher(sanitizedHtml);
-            int fetchedDetailsCount = 0;
-            int maxDetailsPerPass = manualTrigger ? 60 : 25;
-
-            while (trMat.find()) {
-                String trAttrs = trMat.group(1);
-                String trInner = trMat.group(2);
-                String trLow = (trAttrs + " " + trInner).toLowerCase(Locale.ROOT);
-
-                if (trLow.contains("<th") && !trLow.contains("<td")) continue;
-
-                String serverId = extractRowServerId(trAttrs, trInner);
-                if (hasServerRowIds && serverId.isEmpty()) continue;
-
-                Matcher tdMat = tdPat.matcher(trInner);
-                List<String> cells = new ArrayList<>();
-                while (tdMat.find()) {
-                    cells.add(cleanHtml(tdMat.group(1)));
-                }
-                if (cells.size() < 2) continue;
-
-                String joinedLow = cleanHtml(trInner).toLowerCase(Locale.ROOT);
-                if (joinedLow.startsWith("дата") && (joinedLow.contains("тема") || joinedLow.contains("отправител"))) {
-                    continue;
-                }
-
-                // Извлекаем прикреплённые файлы в строке сообщения (<a href='.../subconto/sendto/...'>)
-                JSONArray rowAttachments = new JSONArray();
-                Matcher lm = linkPat.matcher(trInner);
-                while (lm.find()) {
-                    String href = lm.group(1).trim();
-                    if (href.toLowerCase(Locale.ROOT).contains("subconto/sendto")) {
-                        String absUrl = SutApiClient.resolveUrl(pageUrl, href);
-                        String aName = cleanHtml(lm.group(2));
-                        if (aName.isEmpty()) aName = extractFilenameFromUrl(absUrl);
-                        addUniqueAttachment(rowAttachments, aName, absUrl);
-                    }
-                }
-
-                String foundDate = "";
-                int dateIdx = -1;
-                for (int i = 0; i < cells.size(); i++) {
-                    Matcher dm = datePat.matcher(cells.get(i));
-                    if (dm.find()) {
-                        foundDate = dm.group(1).trim().replace('-', '.');
-                        dateIdx = i;
-                        break;
-                    }
-                }
-                if (serverId.isEmpty() && foundDate.isEmpty() && cells.size() < 3) continue;
-
-                String sender = "";
-                String subject = "";
-                String bodyPreview = "";
-
-                for (int i = 0; i < cells.size(); i++) {
-                    if (i == dateIdx) continue;
-                    String c = cells.get(i);
-                    if (c.isEmpty() || c.matches("^\\d+$") || isGarbageMessageToken(c)) {
-                        continue;
-                    }
-                    if (sender.isEmpty() && (fioPat.matcher(c).find()
-                        || c.toLowerCase(Locale.ROOT).contains("деканат")
-                        || c.toLowerCase(Locale.ROOT).contains("отдел")
-                        || c.toLowerCase(Locale.ROOT).contains("кафедр"))) {
-                        sender = c;
-                    } else if (subject.isEmpty()) {
-                        subject = c;
-                    } else if (bodyPreview.isEmpty()) {
-                        bodyPreview = c;
-                    }
-                }
-
-                if (sender.isEmpty()) {
-                    if (!subject.isEmpty() && !isGarbageMessageToken(subject)) {
-                        sender = subject;
-                        subject = "Личное сообщение";
-                    } else {
-                        continue;
-                    }
-                }
-                sender = sender.replaceAll("\\s*\\([^)]*(?:сотрудник|преподавател)[^)]*\\)", "").trim();
-                if (isGarbageMessageToken(sender)) continue;
-                if (subject.isEmpty()) subject = "Личное сообщение";
-
-                // Открываем реальный текст, тему и вложения каждого сообщения через POST sendto2.php?id=<ID>&prosmotr
-                String fullText = "";
-                String detailTitle = "";
-                String idinfo = "0";
-                String itemnumber = serverId;
-                boolean detailsLoaded = false;
-                if (!serverId.isEmpty() && cachedBubbleByServerId.containsKey(serverId)) {
-                    JSONObject cachedB = cachedBubbleByServerId.get(serverId);
-                    fullText = cachedB.optString("text", "");
-                    detailTitle = cachedB.optString("subject", "");
-                    idinfo = cachedB.optString("idinfo", "0");
-                    itemnumber = cachedB.optString("itemnumber", serverId);
-                    detailsLoaded = true;
-                    JSONArray cachedAtts = cachedB.optJSONArray("attachments");
-                    if (cachedAtts != null) {
-                        for (int ai = 0; ai < cachedAtts.length(); ai++) {
-                            JSONObject aObj = cachedAtts.optJSONObject(ai);
-                            if (aObj != null) {
-                                addUniqueAttachment(rowAttachments, aObj.optString("name", ""), aObj.optString("url", ""));
-                            }
-                        }
-                    }
-                } else if (!serverId.isEmpty() && fetchedDetailsCount < maxDetailsPerPass) {
-                    fetchedDetailsCount++;
-                    ParsedMessageDetail det = fetchMessageDetailViaSendto2(api, serverId);
-                    fullText = det.text;
-                    detailTitle = det.title;
-                    idinfo = det.idinfo;
-                    itemnumber = det.itemnumber;
-                    detailsLoaded = !fullText.isEmpty() || !detailTitle.isEmpty() || det.attachments.length() > 0;
-                    for (int ai = 0; ai < det.attachments.length(); ai++) {
-                        JSONObject aObj = det.attachments.optJSONObject(ai);
-                        if (aObj != null) {
-                            addUniqueAttachment(rowAttachments, aObj.optString("name", ""), aObj.optString("url", ""));
-                        }
-                    }
-                }
-                if (fullText.isEmpty()) {
-                    fullText = !bodyPreview.isEmpty() ? bodyPreview : subject;
-                }
-                String msgSubject = !detailTitle.isEmpty()
-                    ? detailTitle
-                    : (!"Личное сообщение".equals(subject) ? subject : "");
-                String msgCaption = (!bodyPreview.isEmpty()
-                    && !bodyPreview.equals(fullText)
-                    && !bodyPreview.equals(msgSubject)
-                    && !fullText.contains(bodyPreview))
-                    ? bodyPreview
-                    : "";
-
-                boolean looksUnread = trLow.contains("<b")
-                    || trLow.contains("<strong")
-                    || trLow.contains("font-weight:bold")
-                    || trLow.contains("font-weight: bold")
-                    || trLow.contains("unread")
-                    || trLow.contains("new_mes")
-                    || trLow.contains("не прочит");
-
-                String msgKey = !serverId.isEmpty()
-                    ? ("msg_" + serverId)
-                    : ("msg_" + Math.abs((sender + "|" + foundDate + "|" + subject).hashCode()));
-                String timeShort = formatMessageTime(foundDate);
-
-                boolean isUnread = looksUnread && !readLocallyIds.contains(msgKey) && !readLocallyIds.contains(serverId);
-                boolean isMuted = storage.isSenderMuted(sender);
-
-                if (!oldSnap.has(msgKey)) {
-                    newSnap.put(msgKey, fullText.substring(0, Math.min(80, fullText.length())));
-                    if (hadBaseline && !isMuted) {
-                        newMessageAlerts.add(new String[]{sender, fullText});
-                    }
-                } else {
-                    newSnap.put(msgKey, oldSnap.optString(msgKey, ""));
-                }
-
-                JSONObject threadObj = threadsBySender.get(sender);
-                if (threadObj == null) {
-                    threadObj = new JSONObject();
-                    threadObj.put("id", "m_" + Math.abs(sender.hashCode()));
-                    threadObj.put("serverId", serverId);
-                    threadObj.put("itemnumber", itemnumber);
-                    threadObj.put("idinfo", idinfo);
-                    threadObj.put("sender", sender);
-                    threadObj.put("initials", buildInitials(sender));
-                    threadObj.put("role", subject);
-                    threadObj.put("time", timeShort);
-                    threadObj.put("unread", isUnread);
-                    threadObj.put("muted", isMuted);
-                    threadObj.put("thread", new JSONArray());
-                    threadsBySender.put(sender, threadObj);
-                } else {
-                    if (isUnread) threadObj.put("unread", true);
-                    if (!serverId.isEmpty() && threadObj.optString("serverId", "").isEmpty()) {
-                        threadObj.put("serverId", serverId);
-                    }
-                }
-
-                JSONObject bubble = new JSONObject();
-                bubble.put("from", "them");
-                bubble.put("subject", msgSubject);
-                bubble.put("caption", msgCaption);
-                bubble.put("text", fullText);
-                bubble.put("time", timeShort);
-                bubble.put("date", foundDate);
-                bubble.put("serverId", serverId);
-                bubble.put("idinfo", idinfo);
-                bubble.put("itemnumber", itemnumber);
-                bubble.put("detailsLoaded", detailsLoaded);
-                if (rowAttachments.length() > 0) {
-                    bubble.put("attachments", rowAttachments);
-                }
-                threadObj.getJSONArray("thread").put(bubble);
+            if (!inHtml.isEmpty()) {
+                parseMessagesHtmlPage(
+                    inHtml, SutApiClient.MESSAGE_IN_URL, false,
+                    api, storage, cachedBubbleByServerId, readLocallyIds,
+                    hadBaseline, oldSnap, newSnap, threadsBySender, newMessageAlerts,
+                    fetchedDetailsCounter, maxDetailsPerPass
+                );
+            }
+            if (!outHtml.isEmpty()) {
+                parseMessagesHtmlPage(
+                    outHtml, SutApiClient.MESSAGE_OUT_URL, true,
+                    api, storage, cachedBubbleByServerId, readLocallyIds,
+                    hadBaseline, oldSnap, newSnap, threadsBySender, newMessageAlerts,
+                    fetchedDetailsCounter, maxDetailsPerPass
+                );
             }
 
-            // Сохраняем ранее загруженные сообщения (включая старые входящие и ответы "me")
+            // Сохраняем ранее загруженные сообщения (старые страницы и локальные ответы)
             for (Map.Entry<String, JSONObject> entry : threadsBySender.entrySet()) {
                 JSONObject oldThread = existingBySender.get(entry.getKey());
                 if (oldThread == null) continue;
@@ -409,11 +222,30 @@ public class MessageManager {
                     JSONObject b = oldBubbles.optJSONObject(i);
                     if (b == null) continue;
                     String sid = b.optString("serverId", "");
+                    // Если это локальный ответ без serverId, не дублируем его, если похожий исходящий уже пришёл с сервера
+                    if (sid.isEmpty() && "me".equals(b.optString("from", ""))) {
+                        String bTxt = b.optString("text", "").trim();
+                        boolean matchedServerOut = false;
+                        for (int k = 0; k < curBubbles.length(); k++) {
+                            JSONObject cb = curBubbles.optJSONObject(k);
+                            if (cb != null && "me".equals(cb.optString("from", "")) && !cb.optString("serverId", "").isEmpty()) {
+                                String cTxt = cb.optString("text", "").trim();
+                                if (!bTxt.isEmpty() && (cTxt.equals(bTxt) || cTxt.contains(bTxt) || bTxt.contains(cTxt))) {
+                                    matchedServerOut = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (matchedServerOut) continue;
+                    }
                     String key = !sid.isEmpty()
                         ? ("sid:" + sid)
                         : ("txt:" + b.optString("from", "") + "|" + b.optString("date", "") + "|" + b.optString("text", ""));
                     if (!presentKeys.contains(key)) {
                         presentKeys.add(key);
+                        if (b.optLong("ts", 0L) <= 0L) {
+                            b.put("ts", parseMessageTimestamp(b.optString("date", ""), b.optString("time", "")));
+                        }
                         curBubbles.put(b);
                     }
                 }
@@ -426,36 +258,30 @@ public class MessageManager {
                 }
             }
 
-            // Разворачиваем порядок сообщений в каждом диалоге: сверху старые -> снизу новые
+            // Сортируем сообщения внутри каждого диалога хронологически (старые сверху -> новые снизу)
+            // и вычисляем lastTs для сортировки самого списка диалогов
+            List<JSONObject> sortedThreads = new ArrayList<>();
             for (JSONObject t : threadsBySender.values()) {
-                JSONArray th = t.optJSONArray("thread");
-                if (th == null || th.length() <= 1) continue;
-                List<JSONObject> incoming = new ArrayList<>();
-                List<JSONObject> outgoing = new ArrayList<>();
-                for (int i = 0; i < th.length(); i++) {
-                    JSONObject b = th.optJSONObject(i);
-                    if (b == null) continue;
-                    if ("me".equals(b.optString("from", ""))) {
-                        outgoing.add(b);
-                    } else {
-                        incoming.add(b);
-                    }
-                }
-                // В таблице lk.sut.ru входящие идут сверху вниз (новые -> старые), переворачиваем
-                JSONArray ordered = new JSONArray();
-                for (int i = incoming.size() - 1; i >= 0; i--) {
-                    ordered.put(incoming.get(i));
-                }
-                for (JSONObject outB : outgoing) {
-                    ordered.put(outB);
-                }
-                t.put("thread", ordered);
+                sortThreadBubblesAndUpdateMeta(t);
+                sortedThreads.add(t);
             }
+
+            Collections.sort(sortedThreads, new Comparator<JSONObject>() {
+                @Override
+                public int compare(JSONObject a, JSONObject b) {
+                    long ta = a.optLong("lastTs", 0L);
+                    long tb = b.optLong("lastTs", 0L);
+                    if (ta != tb) return Long.compare(tb, ta); // новые сверху
+                    long sa = parseLongSafe(a.optString("serverId", ""));
+                    long sb = parseLongSafe(b.optString("serverId", ""));
+                    return Long.compare(sb, sa);
+                }
+            });
 
             storage.writeText(AppStorage.FILE_MESSAGES_SNAPSHOT, newSnap.toString());
 
             JSONArray resultArr = new JSONArray();
-            for (JSONObject t : threadsBySender.values()) {
+            for (JSONObject t : sortedThreads) {
                 resultArr.put(t);
             }
             storage.writeText(AppStorage.FILE_MESSAGES, resultArr.toString());
@@ -477,6 +303,355 @@ public class MessageManager {
             }
             return 0;
         }
+    }
+
+    private void parseMessagesHtmlPage(
+        String html,
+        String pageUrl,
+        boolean isOutgoing,
+        SutApiClient api,
+        AppStorage storage,
+        Map<String, JSONObject> cachedBubbleByServerId,
+        Set<String> readLocallyIds,
+        boolean hadBaseline,
+        JSONObject oldSnap,
+        JSONObject newSnap,
+        Map<String, JSONObject> threadsBySender,
+        List<String[]> newMessageAlerts,
+        int[] fetchedDetailsCounter,
+        int maxDetailsPerPass
+    ) throws Exception {
+        Pattern trPat = Pattern.compile("<tr([^>]*)>(.*?)</tr>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+        Pattern tdPat = Pattern.compile("<t[dh][^>]*>(.*?)</t[dh]>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+        Pattern linkPat = Pattern.compile("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+        Pattern datePat = Pattern.compile("(\\d{2}[-.]\\d{2}(?:[-.]\\d{2,4})?(?:\\s+\\d{1,2}:\\d{2}(?::\\d{2})?)?|\\d{1,2}:\\d{2})");
+        Pattern fioPat = Pattern.compile("([А-ЯЁ][а-яё\\-]+\\s+[А-ЯЁ]\\.\\s*[А-ЯЁ]\\.|[А-ЯЁ][а-яё\\-]+\\s+[А-ЯЁ][а-яё]+(?:\\s+[А-ЯЁ][а-яё]+)?)");
+
+        String sanitizedHtml = stripScriptsAndStyles(html);
+        boolean hasServerRowIds = TR_ID_PAT.matcher(sanitizedHtml).find()
+            || TR_CLICK_PAT.matcher(sanitizedHtml).find();
+
+        Matcher trMat = trPat.matcher(sanitizedHtml);
+        while (trMat.find()) {
+            String trAttrs = trMat.group(1);
+            String trInner = trMat.group(2);
+            String trLow = (trAttrs + " " + trInner).toLowerCase(Locale.ROOT);
+
+            if (trLow.contains("<th") && !trLow.contains("<td")) continue;
+
+            String serverId = extractRowServerId(trAttrs, trInner);
+            if (hasServerRowIds && serverId.isEmpty()) continue;
+
+            Matcher tdMat = tdPat.matcher(trInner);
+            List<String> cells = new ArrayList<>();
+            while (tdMat.find()) {
+                cells.add(cleanHtml(tdMat.group(1)));
+            }
+            if (cells.size() < 2) continue;
+
+            String joinedLow = cleanHtml(trInner).toLowerCase(Locale.ROOT);
+            if (joinedLow.startsWith("дата") && (joinedLow.contains("тема") || joinedLow.contains("отправител"))) {
+                continue;
+            }
+
+            JSONArray rowAttachments = new JSONArray();
+            Matcher lm = linkPat.matcher(trInner);
+            while (lm.find()) {
+                String href = lm.group(1).trim();
+                if (href.toLowerCase(Locale.ROOT).contains("subconto/sendto")) {
+                    String absUrl = SutApiClient.resolveUrl(pageUrl, href);
+                    String aName = cleanHtml(lm.group(2));
+                    if (aName.isEmpty()) aName = extractFilenameFromUrl(absUrl);
+                    addUniqueAttachment(rowAttachments, aName, absUrl);
+                }
+            }
+
+            String foundDate = "";
+            int dateIdx = -1;
+            for (int i = 0; i < cells.size(); i++) {
+                Matcher dm = datePat.matcher(cells.get(i));
+                if (dm.find()) {
+                    foundDate = dm.group(1).trim().replace('-', '.');
+                    dateIdx = i;
+                    break;
+                }
+            }
+            if (serverId.isEmpty() && foundDate.isEmpty() && cells.size() < 3) continue;
+
+            String sender = "";
+            String subject = "";
+            String bodyPreview = "";
+
+            for (int i = 0; i < cells.size(); i++) {
+                if (i == dateIdx) continue;
+                String c = cells.get(i);
+                if (c.isEmpty() || c.matches("^\\d+$") || isGarbageMessageToken(c)) {
+                    continue;
+                }
+                if (sender.isEmpty() && (fioPat.matcher(c).find()
+                    || c.toLowerCase(Locale.ROOT).contains("деканат")
+                    || c.toLowerCase(Locale.ROOT).contains("отдел")
+                    || c.toLowerCase(Locale.ROOT).contains("кафедр"))) {
+                    sender = c;
+                } else if (subject.isEmpty()) {
+                    subject = c;
+                } else if (bodyPreview.isEmpty()) {
+                    bodyPreview = c;
+                }
+            }
+
+            if (sender.isEmpty()) {
+                if (!subject.isEmpty() && !isGarbageMessageToken(subject)) {
+                    sender = subject;
+                    subject = "Личное сообщение";
+                } else {
+                    continue;
+                }
+            }
+            sender = sender.replaceAll("\\s*\\([^)]*(?:сотрудник|преподавател)[^)]*\\)", "").trim();
+            if (isGarbageMessageToken(sender)) continue;
+            if (subject.isEmpty()) subject = "Личное сообщение";
+
+            String fullText = "";
+            String detailTitle = "";
+            String idinfo = "0";
+            String itemnumber = serverId;
+            boolean detailsLoaded = false;
+            if (!serverId.isEmpty() && cachedBubbleByServerId.containsKey(serverId)) {
+                JSONObject cachedB = cachedBubbleByServerId.get(serverId);
+                fullText = cachedB.optString("text", "");
+                detailTitle = cachedB.optString("subject", "");
+                idinfo = cachedB.optString("idinfo", "0");
+                itemnumber = cachedB.optString("itemnumber", serverId);
+                detailsLoaded = true;
+                JSONArray cachedAtts = cachedB.optJSONArray("attachments");
+                if (cachedAtts != null) {
+                    for (int ai = 0; ai < cachedAtts.length(); ai++) {
+                        JSONObject aObj = cachedAtts.optJSONObject(ai);
+                        if (aObj != null) {
+                            addUniqueAttachment(rowAttachments, aObj.optString("name", ""), aObj.optString("url", ""));
+                        }
+                    }
+                }
+            } else if (!serverId.isEmpty() && fetchedDetailsCounter[0] < maxDetailsPerPass) {
+                fetchedDetailsCounter[0]++;
+                ParsedMessageDetail det = fetchMessageDetailViaSendto2(api, serverId);
+                fullText = det.text;
+                detailTitle = det.title;
+                idinfo = det.idinfo;
+                itemnumber = det.itemnumber;
+                detailsLoaded = !fullText.isEmpty() || !detailTitle.isEmpty() || det.attachments.length() > 0;
+                for (int ai = 0; ai < det.attachments.length(); ai++) {
+                    JSONObject aObj = det.attachments.optJSONObject(ai);
+                    if (aObj != null) {
+                        addUniqueAttachment(rowAttachments, aObj.optString("name", ""), aObj.optString("url", ""));
+                    }
+                }
+            }
+            if (fullText.isEmpty()) {
+                fullText = !bodyPreview.isEmpty() ? bodyPreview : subject;
+            }
+            String msgSubject = !detailTitle.isEmpty()
+                ? detailTitle
+                : (!"Личное сообщение".equals(subject) ? subject : "");
+            String msgCaption = (!bodyPreview.isEmpty()
+                && !bodyPreview.equals(fullText)
+                && !bodyPreview.equals(msgSubject)
+                && !fullText.contains(bodyPreview))
+                ? bodyPreview
+                : "";
+
+            boolean looksUnread = !isOutgoing && (
+                trLow.contains("<b")
+                || trLow.contains("<strong")
+                || trLow.contains("font-weight:bold")
+                || trLow.contains("font-weight: bold")
+                || trLow.contains("unread")
+                || trLow.contains("new_mes")
+                || trLow.contains("не прочит")
+            );
+
+            String msgKey = !serverId.isEmpty()
+                ? ("msg_" + serverId)
+                : ("msg_" + Math.abs((sender + "|" + foundDate + "|" + subject).hashCode()));
+            String timeShort = formatMessageTime(foundDate);
+            long ts = parseMessageTimestamp(foundDate, timeShort);
+
+            boolean isUnread = looksUnread && !readLocallyIds.contains(msgKey) && !readLocallyIds.contains(serverId);
+            boolean isMuted = storage.isSenderMuted(sender);
+
+            if (!isOutgoing) {
+                if (!oldSnap.has(msgKey)) {
+                    newSnap.put(msgKey, fullText.substring(0, Math.min(80, fullText.length())));
+                    if (hadBaseline && !isMuted) {
+                        newMessageAlerts.add(new String[]{sender, fullText});
+                    }
+                } else {
+                    newSnap.put(msgKey, oldSnap.optString(msgKey, ""));
+                }
+            }
+
+            JSONObject threadObj = threadsBySender.get(sender);
+            if (threadObj == null) {
+                threadObj = new JSONObject();
+                threadObj.put("id", "m_" + Math.abs(sender.hashCode()));
+                threadObj.put("serverId", serverId);
+                threadObj.put("itemnumber", itemnumber);
+                threadObj.put("idinfo", idinfo);
+                threadObj.put("sender", sender);
+                threadObj.put("initials", buildInitials(sender));
+                threadObj.put("role", subject);
+                threadObj.put("time", timeShort);
+                threadObj.put("lastTs", ts);
+                threadObj.put("unread", isUnread);
+                threadObj.put("muted", isMuted);
+                threadObj.put("thread", new JSONArray());
+                threadsBySender.put(sender, threadObj);
+            } else {
+                if (isUnread) threadObj.put("unread", true);
+                if (!isOutgoing && !serverId.isEmpty()) {
+                    // Для ответа через sendto2 приоритетен serverId входящего сообщения
+                    if (threadObj.optString("serverId", "").isEmpty() || parseLongSafe(serverId) > parseLongSafe(threadObj.optString("serverId", ""))) {
+                        threadObj.put("serverId", serverId);
+                        threadObj.put("itemnumber", itemnumber);
+                        threadObj.put("idinfo", idinfo);
+                    }
+                } else if (!serverId.isEmpty() && threadObj.optString("serverId", "").isEmpty()) {
+                    threadObj.put("serverId", serverId);
+                    threadObj.put("itemnumber", itemnumber);
+                    threadObj.put("idinfo", idinfo);
+                }
+            }
+
+            // Не дублируем пузырь с одинаковым serverId внутри одного диалога
+            JSONArray thArr = threadObj.getJSONArray("thread");
+            boolean dup = false;
+            if (!serverId.isEmpty()) {
+                for (int bi = 0; bi < thArr.length(); bi++) {
+                    JSONObject exB = thArr.optJSONObject(bi);
+                    if (exB != null && serverId.equals(exB.optString("serverId", ""))) {
+                        dup = true;
+                        break;
+                    }
+                }
+            }
+            if (dup) continue;
+
+            JSONObject bubble = new JSONObject();
+            bubble.put("from", isOutgoing ? "me" : "them");
+            bubble.put("subject", msgSubject);
+            bubble.put("caption", msgCaption);
+            bubble.put("text", fullText);
+            bubble.put("time", timeShort);
+            bubble.put("date", foundDate);
+            bubble.put("ts", ts);
+            bubble.put("serverId", serverId);
+            bubble.put("idinfo", idinfo);
+            bubble.put("itemnumber", itemnumber);
+            bubble.put("detailsLoaded", detailsLoaded);
+            if (rowAttachments.length() > 0) {
+                bubble.put("attachments", rowAttachments);
+            }
+            thArr.put(bubble);
+        }
+    }
+
+    private void sortThreadBubblesAndUpdateMeta(JSONObject threadObj) {
+        try {
+            JSONArray th = threadObj.optJSONArray("thread");
+            if (th == null || th.length() == 0) return;
+
+            List<JSONObject> list = new ArrayList<>();
+            for (int i = 0; i < th.length(); i++) {
+                JSONObject b = th.optJSONObject(i);
+                if (b == null) continue;
+                if (b.optLong("ts", 0L) <= 0L) {
+                    b.put("ts", parseMessageTimestamp(b.optString("date", ""), b.optString("time", "")));
+                }
+                list.add(b);
+            }
+
+            Collections.sort(list, new Comparator<JSONObject>() {
+                @Override
+                public int compare(JSONObject a, JSONObject b) {
+                    long ta = a.optLong("ts", 0L);
+                    long tb = b.optLong("ts", 0L);
+                    if (ta != tb) return Long.compare(ta, tb); // старые сверху -> новые снизу
+                    long sa = parseLongSafe(a.optString("serverId", ""));
+                    long sb = parseLongSafe(b.optString("serverId", ""));
+                    return Long.compare(sa, sb);
+                }
+            });
+
+            JSONArray ordered = new JSONArray();
+            long maxTs = 0L;
+            JSONObject lastBubble = null;
+            for (JSONObject b : list) {
+                ordered.put(b);
+                long bts = b.optLong("ts", 0L);
+                if (bts >= maxTs) {
+                    maxTs = bts;
+                    lastBubble = b;
+                }
+            }
+            threadObj.put("thread", ordered);
+            threadObj.put("lastTs", maxTs);
+            if (lastBubble != null) {
+                String tShort = formatMessageTime(lastBubble.optString("date", lastBubble.optString("time", "")));
+                if (!tShort.isEmpty()) threadObj.put("time", tShort);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static long parseLongSafe(String s) {
+        if (s == null || s.isEmpty()) return 0L;
+        try {
+            return Long.parseLong(s.replaceAll("[^0-9]", ""));
+        } catch (Exception e) {
+            return 0L;
+        }
+    }
+
+    private static long parseMessageTimestamp(String rawDate, String fallbackTime) {
+        String s = rawDate != null ? rawDate.trim().replace('-', '.') : "";
+        String[] patterns = new String[]{
+            "dd.MM.yyyy HH:mm:ss",
+            "dd.MM.yyyy HH:mm",
+            "dd.MM.yy HH:mm:ss",
+            "dd.MM.yy HH:mm",
+            "dd.MM.yyyy",
+            "dd.MM.yy"
+        };
+        for (String p : patterns) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat(p, Locale.US);
+                sdf.setLenient(false);
+                Date d = sdf.parse(s);
+                if (d != null) return d.getTime();
+            } catch (Exception ignored) {}
+        }
+        String src = !s.isEmpty() ? s : (fallbackTime != null ? fallbackTime.trim() : "");
+        Matcher hm = Pattern.compile("^(\\d{1,2}):(\\d{2})$").matcher(src);
+        if (hm.find()) {
+            Calendar cal = Calendar.getInstance();
+            cal.set(Calendar.HOUR_OF_DAY, Integer.parseInt(hm.group(1)));
+            cal.set(Calendar.MINUTE, Integer.parseInt(hm.group(2)));
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            return cal.getTimeInMillis();
+        }
+        Matcher dm = Pattern.compile("^(\\d{1,2})\\.(\\d{2})$").matcher(src);
+        if (dm.find()) {
+            Calendar cal = Calendar.getInstance();
+            cal.set(Calendar.MONTH, Integer.parseInt(dm.group(2)) - 1);
+            cal.set(Calendar.DAY_OF_MONTH, Integer.parseInt(dm.group(1)));
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            return cal.getTimeInMillis();
+        }
+        return 0L;
     }
 
     private static class ParsedMessageDetail {
@@ -872,6 +1047,8 @@ public class MessageManager {
                 } catch (Exception ignored) {}
             }
 
+            long nowMs = System.currentTimeMillis();
+            String nowFullDate = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.US).format(new Date(nowMs));
             JSONObject bubble = new JSONObject();
             bubble.put("from", "me");
             String displayText = cleanText;
@@ -881,9 +1058,13 @@ public class MessageManager {
             }
             bubble.put("text", displayText);
             bubble.put("time", nowTime);
+            bubble.put("date", nowFullDate);
+            bubble.put("ts", nowMs);
             targetThread.getJSONArray("thread").put(bubble);
             targetThread.put("time", nowTime);
+            targetThread.put("lastTs", nowMs);
             targetThread.put("unread", false);
+            sortThreadBubblesAndUpdateMeta(targetThread);
             storage.writeText(AppStorage.FILE_MESSAGES, arr.toString());
 
             storage.addLog(sentToServer
@@ -995,6 +1176,67 @@ public class MessageManager {
             String resp = api.httpRequest("POST", SutApiClient.MESSAGE_SEND_URL, payload);
             boolean ok = resp != null && !resp.toLowerCase(Locale.ROOT).contains("ошибка");
             String who = (adresatName != null && !adresatName.trim().isEmpty()) ? adresatName.trim() : ("ID " + cleanAdresat);
+            if (ok) {
+                long nowMs = System.currentTimeMillis();
+                String nowTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(nowMs));
+                String nowFullDate = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.US).format(new Date(nowMs));
+                JSONArray arr = storage.readJsonArray(AppStorage.FILE_MESSAGES);
+                JSONObject target = null;
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject obj = arr.optJSONObject(i);
+                    if (obj != null && who.equalsIgnoreCase(obj.optString("sender", "").trim())) {
+                        target = obj;
+                        break;
+                    }
+                }
+                if (target == null) {
+                    target = new JSONObject();
+                    target.put("id", "m_" + Math.abs(who.hashCode()));
+                    target.put("serverId", "");
+                    target.put("itemnumber", "");
+                    target.put("idinfo", "0");
+                    target.put("sender", who);
+                    target.put("initials", buildInitials(who));
+                    target.put("role", cleanTitle);
+                    target.put("time", nowTime);
+                    target.put("lastTs", nowMs);
+                    target.put("unread", false);
+                    target.put("muted", storage.isSenderMuted(who));
+                    target.put("thread", new JSONArray());
+                    arr.put(target);
+                }
+                JSONObject bubble = new JSONObject();
+                bubble.put("from", "me");
+                bubble.put("subject", cleanTitle);
+                String displayText = cleanText;
+                if (hasFile) {
+                    String safeName = (fileName != null && !fileName.isEmpty()) ? fileName : attachFile.getName();
+                    displayText = displayText.isEmpty() ? ("📎 " + safeName) : (displayText + "\n📎 " + safeName);
+                }
+                bubble.put("text", displayText.isEmpty() ? cleanTitle : displayText);
+                bubble.put("time", nowTime);
+                bubble.put("date", nowFullDate);
+                bubble.put("ts", nowMs);
+                target.getJSONArray("thread").put(bubble);
+                target.put("lastTs", nowMs);
+                target.put("time", nowTime);
+                sortThreadBubblesAndUpdateMeta(target);
+
+                List<JSONObject> sorted = new ArrayList<>();
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o != null) sorted.add(o);
+                }
+                Collections.sort(sorted, new Comparator<JSONObject>() {
+                    @Override
+                    public int compare(JSONObject a, JSONObject b) {
+                        return Long.compare(b.optLong("lastTs", 0L), a.optLong("lastTs", 0L));
+                    }
+                });
+                JSONArray outArr = new JSONArray();
+                for (JSONObject o : sorted) outArr.put(o);
+                storage.writeText(AppStorage.FILE_MESSAGES, outArr.toString());
+            }
             storage.addLog(ok
                 ? ("📤 Новое сообщение отправлено: " + who + " («" + cleanTitle + "»)")
                 : ("⚠️ Не удалось подтвердить отправку сообщения для " + who));

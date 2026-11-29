@@ -297,6 +297,8 @@ public class MainActivity extends Activity {
                 state.put("profileMtime", storage.getFileMtime(AppStorage.FILE_PROFILE));
                 state.put("teachersMtime", storage.getFileMtime(AppStorage.FILE_TEACHERS));
                 state.put("notesMtime", storage.getFileMtime(AppStorage.FILE_DAY_NOTES));
+                state.put("subjectNotesMtime", storage.getFileMtime(AppStorage.FILE_SUBJECT_NOTES));
+                state.put("deadlinesMtime", storage.getFileMtime(AppStorage.FILE_DEADLINES));
                 state.put("logs", storage.getLogsArray());
                 return state.toString();
             } catch (Exception e) {
@@ -322,6 +324,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void savePulseSettings(String autoDelay, boolean antiKick, String themeMode) {
             storage.savePulseSettings(autoDelay, antiKick, themeMode);
+            sendDaemonCommand("refresh_rules");
+        }
+
+        @JavascriptInterface
+        public void saveAutoUpdateHours(String autoUpdateHours) {
+            storage.saveAutoUpdateHours(autoUpdateHours);
+            sendDaemonCommand("refresh_rules");
+        }
+
+        @JavascriptInterface
+        public void saveCheckInterval(String intervalStr) {
+            storage.saveCheckInterval(intervalStr);
             sendDaemonCommand("refresh_rules");
         }
 
@@ -438,6 +452,27 @@ public class MainActivity extends Activity {
         public void saveDayNotes(String notesJsonStr) {
             storage.saveDayNotesJson(notesJsonStr);
             NotificationHelper.rescheduleNoteAlarms(MainActivity.this, storage);
+        }
+
+        @JavascriptInterface
+        public String getSubjectNotes() {
+            return storage.getSubjectNotesJson();
+        }
+
+        @JavascriptInterface
+        public void saveSubjectNotes(String notesJsonStr) {
+            storage.saveSubjectNotesJson(notesJsonStr);
+        }
+
+        @JavascriptInterface
+        public String getDeadlines() {
+            return storage.getDeadlinesJson();
+        }
+
+        @JavascriptInterface
+        public void saveDeadlines(String deadlinesJsonStr) {
+            storage.saveDeadlinesJson(deadlinesJsonStr);
+            NotificationHelper.checkDeadlinesAndReschedule(MainActivity.this, storage);
         }
 
         @JavascriptInterface

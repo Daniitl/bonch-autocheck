@@ -14,7 +14,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class AppStorage {
-    public static final String APP_VERSION = "02.00.00";
+    public static final String APP_VERSION = "02.09.08";
 
     public static final String FILE_CONFIG = "user_config_v4.json";
     public static final String FILE_PROFILE = "profile_v4.json";
@@ -38,11 +38,15 @@ public class AppStorage {
     public static final String FILE_MUTED_SENDERS = "muted_senders_v4.json";
     public static final String FILE_TEACHERS = "message_teachers_v4.json";
     public static final String FILE_DAY_NOTES = "day_notes_v4.json";
+    public static final String FILE_SUBJECT_NOTES = "subject_notes_v4.json";
     public static final String FILE_NOTE_NOTIFIED = "note_notified_v4.json";
+    public static final String FILE_DEADLINES = "deadlines_v4.json";
+    public static final String FILE_DEADLINE_STAGES = "deadline_stages_v4.json";
 
     public static final String FILE_BG_STATE = "bg_state_v4.json";
     public static final String FILE_LOGS = "app_logs_v4.json";
     public static final String FILE_ENABLED_FLAG = "daemon_enabled.flag";
+    public static final String FILE_CHECKED_TODAY = "checked_today_v4.json";
 
     private final File filesDir;
     private final List<String> memoryLogs = new ArrayList<>();
@@ -159,6 +163,95 @@ public class AppStorage {
             antiKick,
             themeMode
         );
+    }
+
+    public void saveAutoUpdateHours(String autoUpdateHours) {
+        JSONObject existing = getUserConfig();
+        saveUserConfigComplete(
+            existing.optString("login", ""),
+            existing.optString("password", ""),
+            existing.optString("interval", "1"),
+            existing.optString("mode", "full_lesson"),
+            autoUpdateHours,
+            existing.optString("autoDelay", "random"),
+            existing.optBoolean("antiKick", true),
+            existing.optString("themeMode", "light")
+        );
+    }
+
+    public void saveCheckInterval(String intervalStr) {
+        JSONObject existing = getUserConfig();
+        saveUserConfigComplete(
+            existing.optString("login", ""),
+            existing.optString("password", ""),
+            (intervalStr != null && !intervalStr.trim().isEmpty()) ? intervalStr.trim() : "1",
+            existing.optString("mode", "full_lesson"),
+            existing.optString("autoUpdateHours", "2"),
+            existing.optString("autoDelay", "random"),
+            existing.optBoolean("antiKick", true),
+            existing.optString("themeMode", "light")
+        );
+    }
+
+    public synchronized JSONObject getCheckedTodayStore(String todayDateStr) {
+        JSONObject obj = readJson(FILE_CHECKED_TODAY, "{}");
+        if (todayDateStr != null && !todayDateStr.equals(obj.optString("date", ""))) {
+            JSONObject fresh = new JSONObject();
+            try {
+                fresh.put("date", todayDateStr);
+                fresh.put("items", new JSONObject());
+            } catch (Exception ignored) {}
+            writeText(FILE_CHECKED_TODAY, fresh.toString());
+            return fresh;
+        }
+        if (obj.optJSONObject("items") == null) {
+            try {
+                obj.put("items", new JSONObject());
+            } catch (Exception ignored) {}
+        }
+        return obj;
+    }
+
+    public synchronized void markCheckedToday(
+        String todayDateStr,
+        String startTime,
+        String subjectTitle,
+        String checkTime,
+        String checkedBy,
+        String raspId
+    ) {
+        if (todayDateStr == null || startTime == null || startTime.isEmpty()) return;
+        try {
+            JSONObject store = getCheckedTodayStore(todayDateStr);
+            JSONObject items = store.optJSONObject("items");
+            if (items == null) {
+                items = new JSONObject();
+                store.put("items", items);
+            }
+            String subjKey = subjectTitle != null ? subjectTitle.trim().toLowerCase(Locale.ROOT) : "";
+            String key = startTime.trim() + "||" + subjKey;
+            JSONObject rec = items.optJSONObject(key);
+            if (rec == null) rec = new JSONObject();
+            rec.put("startTime", startTime.trim());
+            rec.put("subject", subjectTitle != null ? subjectTitle.trim() : "");
+            if (checkTime != null && !checkTime.isEmpty()) rec.put("time", checkTime);
+            if (checkedBy != null && !checkedBy.isEmpty()) rec.put("by", checkedBy);
+            if (raspId != null && !raspId.isEmpty()) rec.put("raspId", raspId);
+            items.put(key, rec);
+            store.put("date", todayDateStr);
+            writeText(FILE_CHECKED_TODAY, store.toString());
+        } catch (Exception ignored) {}
+    }
+
+    public synchronized JSONObject findCheckedTodayRecord(String todayDateStr, String startTime, String subjectTitle) {
+        if (todayDateStr == null || startTime == null || startTime.isEmpty()) return null;
+        JSONObject store = getCheckedTodayStore(todayDateStr);
+        JSONObject items = store.optJSONObject("items");
+        if (items == null) return null;
+        String subjKey = subjectTitle != null ? subjectTitle.trim().toLowerCase(Locale.ROOT) : "";
+        JSONObject exact = items.optJSONObject(startTime.trim() + "||" + subjKey);
+        if (exact != null) return exact;
+        return items.optJSONObject(startTime.trim() + "||");
     }
 
     public void saveUserConfigComplete(
@@ -310,6 +403,22 @@ public class AppStorage {
 
     public synchronized void saveDayNotesJson(String json) {
         writeText(FILE_DAY_NOTES, (json != null && !json.trim().isEmpty()) ? json : "{}");
+    }
+
+    public String getSubjectNotesJson() {
+        return readText(FILE_SUBJECT_NOTES, "{}");
+    }
+
+    public synchronized void saveSubjectNotesJson(String json) {
+        writeText(FILE_SUBJECT_NOTES, (json != null && !json.trim().isEmpty()) ? json : "{}");
+    }
+
+    public String getDeadlinesJson() {
+        return readText(FILE_DEADLINES, "[]");
+    }
+
+    public synchronized void saveDeadlinesJson(String json) {
+        writeText(FILE_DEADLINES, (json != null && !json.trim().isEmpty()) ? json : "[]");
     }
 
     public boolean isRuleAllowed(String ruleKey) {

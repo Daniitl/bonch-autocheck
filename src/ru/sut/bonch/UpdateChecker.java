@@ -14,7 +14,7 @@ import org.json.JSONObject;
 public class UpdateChecker {
     public static final String FILE_UPDATE_CACHE = "update_cache_v1.json";
 
-    private static final String PRIMARY_REPO = "daniilxfk62-ctrl/bonch-autocheck";
+    private static final String PRIMARY_REPO = "Daniitl/bonch-autocheck";
     private static final String FALLBACK_REPO = "g1tm4estr0/bonch-autocheck";
     private static final String PRIMARY_API = "https://api.github.com/repos/" + PRIMARY_REPO + "/releases/latest";
     private static final String FALLBACK_API = "https://api.github.com/repos/" + FALLBACK_REPO + "/releases/latest";
@@ -43,6 +43,7 @@ public class UpdateChecker {
             } else {
                 cached.put("hasUpdate", false);
             }
+            cached.put("isTestRepo", cached.optBoolean("isTestRepo", cached.optBoolean("isFallback", false)));
             cached.put("checking", checking.get());
         } catch (Exception ignored) {}
         return cached.toString();
@@ -75,6 +76,7 @@ public class UpdateChecker {
                     result.put("releaseUrl", "");
                     result.put("sourceRepo", PRIMARY_REPO);
                     result.put("isFallback", false);
+                    result.put("isTestRepo", false);
                     result.put("error", "");
 
                     // 1. Приоритетно проверяем основной репозиторий
@@ -86,12 +88,12 @@ public class UpdateChecker {
                         return;
                     }
 
-                    // 2. Если на основном обновлений нет — проверяем запасной репозиторий
+                    // 2. Если на основном обновлений нет — проверяем тестовый репозиторий
                     ReleaseInfo fallback = fetchLatestRelease(FALLBACK_API, FALLBACK_REPO);
                     if (fallback != null && compareVersions(fallback.version, currentVer) > 0) {
                         fillResult(result, fallback, true);
                         storage.writeText(FILE_UPDATE_CACHE, result.toString());
-                        storage.addLog("🆕 Найдено обновление v" + fallback.version + " (запасной: " + FALLBACK_REPO + ")");
+                        storage.addLog("🧪 Найдена тестовая сборка v" + fallback.version + " (" + FALLBACK_REPO + ")");
                         return;
                     }
 
@@ -126,6 +128,7 @@ public class UpdateChecker {
         dst.put("releaseUrl", rel.releaseUrl);
         dst.put("sourceRepo", rel.repo);
         dst.put("isFallback", isFallback);
+        dst.put("isTestRepo", isFallback);
         dst.put("error", "");
     }
 

@@ -585,6 +585,11 @@
       opacity: 1;
     }
 
+    .auto-card:not(.is-on) .pulse-ecg-dot,
+    .auto-card:not(.is-on) .pulse-ecg-live {
+      display: none;
+    }
+
     .auto-toggle-btn:active {
       transform: scale(0.91);
     }
@@ -1776,8 +1781,17 @@
       align-items: flex-start;
       gap: 8px;
       font-size: 13px;
-      line-height: 1.38;
+      line-height: 1.4;
       color: var(--text);
+      min-width: 0;
+    }
+
+    .day-note-text {
+      flex: 1;
+      min-width: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .day-note-dot {
@@ -1789,15 +1803,87 @@
       flex-shrink: 0;
     }
 
+    .day-notes-more-btn {
+      align-self: flex-start;
+      margin-top: 2px;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.18s var(--spring-bounce), background-color 0.18s ease;
+    }
+
+    .day-notes-more-btn:active {
+      transform: scale(0.92);
+    }
+
+    .notes-sheet-list {
+      flex: 1;
+      min-height: 80px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-right: 2px;
+      scrollbar-width: none;
+    }
+
+    .notes-sheet-list::-webkit-scrollbar {
+      display: none;
+    }
+
     .note-sheet-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
       padding: 11px 13px;
       border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .note-sheet-row.is-editing {
+      border-color: var(--accent-ring);
+      background: var(--accent-soft);
+    }
+
+    .note-sheet-text {
+      font-size: 13.5px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .note-edit-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s var(--spring-bounce), color 0.18s ease;
+    }
+
+    .note-edit-btn:active {
+      transform: scale(0.88);
     }
 
     .note-del-btn {
@@ -1812,6 +1898,142 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .tg-note-composer {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tg-edit-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+    }
+
+    .tg-edit-banner-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tg-edit-banner-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .tg-edit-banner-preview {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tg-note-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .tg-note-input-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tg-note-input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .tg-note-textarea {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.38;
+      resize: none;
+      max-height: 110px;
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    .tg-note-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .tg-note-counter {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      padding-bottom: 1px;
+    }
+
+    .tg-note-counter.is-over {
+      color: var(--danger);
+    }
+
+    .tg-note-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tg-note-chips .toggle-chip {
+      height: 27px;
+      padding: 0 10px;
+      font-size: 11.5px;
+    }
+
+    .note-meta-pill.pin-on {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .accent-swatches {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .accent-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring-bounce), box-shadow 0.2s ease;
+    }
+
+    .accent-swatch:active {
+      transform: scale(0.88);
+    }
+
+    .accent-swatch.active {
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
     }
 
     .avatar.is-profile {
@@ -3269,6 +3491,30 @@
       pointer-events: auto;
     }
 
+    .onboard-overlay.show-features .onboard-page.page-welcome {
+      transform: translate3d(-26%, 0, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .onboard-page.page-features {
+      transform: translate3d(100%, 0, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .onboard-overlay.show-features .onboard-page.page-features {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .welcome-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .onboard-page.page-welcome {
       padding: max(14px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
     }
@@ -3654,6 +3900,417 @@
       color: var(--text-secondary);
     }
 
+    /* Apple Alarm-Style Wheel Picker */
+    .wheel-picker {
+      position: relative;
+      height: 196px;
+      margin: 10px 0 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .wheel-picker::before,
+    .wheel-picker::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 70px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .wheel-picker::before {
+      top: 0;
+      background: linear-gradient(180deg, var(--surface) 14%, transparent 100%);
+    }
+
+    .wheel-picker::after {
+      bottom: 0;
+      background: linear-gradient(0deg, var(--surface) 14%, transparent 100%);
+    }
+
+    .wheel-highlight {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 44px;
+      transform: translateY(-50%);
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-ring);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wheel-track {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 76px 0;
+    }
+
+    .wheel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheel-item {
+      height: 44px;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.18s ease, transform 0.2s var(--spring);
+    }
+
+    .wheel-item.active {
+      color: var(--text);
+      font-weight: 700;
+      transform: scale(1.06);
+    }
+
+    /* Compact Short Note Chip next to Subject Name */
+    .subj-note-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-ring);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
+
+    /* ===== DEADLINES CARDS, 5 STAGES & HOLD-TO-COMPLETE ===== */
+    .dl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dl-card {
+      position: relative;
+      padding: 14px 15px 12px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.22s var(--spring), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .dl-card-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .dl-stage-calm {
+      border-color: var(--border);
+    }
+
+    .dl-stage-melting {
+      border-color: rgba(245, 158, 11, 0.34);
+      background: linear-gradient(165deg, rgba(245, 158, 11, 0.10) 0%, var(--surface) 58%);
+      box-shadow: 0 8px 24px -14px rgba(245, 158, 11, 0.45);
+    }
+
+    .dl-stage-melting::before {
+      content: '';
+      position: absolute;
+      inset: -30% -10% auto -10%;
+      height: 55%;
+      background: radial-gradient(ellipse at 35% 0%, rgba(251, 191, 36, 0.22), transparent 70%);
+      animation: dlMeltFlow 4.2s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes dlMeltFlow {
+      0% { transform: translateY(-4px) scaleX(0.96); opacity: 0.65; }
+      100% { transform: translateY(7px) scaleX(1.06); opacity: 1; }
+    }
+
+    .dl-stage-burning {
+      border-color: rgba(239, 68, 68, 0.44);
+      background: linear-gradient(0deg, rgba(239, 68, 68, 0.14) 0%, rgba(249, 115, 22, 0.07) 42%, var(--surface) 100%);
+      box-shadow: 0 10px 28px -12px rgba(239, 68, 68, 0.48);
+    }
+
+    .dl-stage-burning::after {
+      content: '';
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -14px;
+      height: 46px;
+      background:
+        radial-gradient(28px 34px at 14% 100%, rgba(249, 115, 22, 0.48), transparent 72%),
+        radial-gradient(34px 40px at 38% 100%, rgba(239, 68, 68, 0.46), transparent 72%),
+        radial-gradient(30px 36px at 64% 100%, rgba(249, 115, 22, 0.45), transparent 72%),
+        radial-gradient(28px 34px at 88% 100%, rgba(239, 68, 68, 0.44), transparent 72%);
+      filter: blur(5px);
+      animation: dlBurnFlicker 1.9s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes dlBurnFlicker {
+      0% { transform: translateY(4px) scaleY(0.92) skewX(-2deg); opacity: 0.72; }
+      50% { transform: translateY(-3px) scaleY(1.12) skewX(2deg); opacity: 1; }
+      100% { transform: translateY(1px) scaleY(1.02) skewX(-1deg); opacity: 0.85; }
+    }
+
+    .dl-stage-ultra {
+      --flame: var(--dl-ultra-color, var(--accent));
+      border-color: var(--flame);
+      background: linear-gradient(0deg, color-mix(in srgb, var(--flame) 22%, var(--surface)) 0%, var(--surface) 78%);
+      box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--flame) 62%, transparent), inset 0 -18px 28px -18px color-mix(in srgb, var(--flame) 55%, transparent);
+    }
+
+    .dl-ultra-flames {
+      position: absolute;
+      left: -6%;
+      right: -6%;
+      bottom: -8px;
+      height: 76px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.92;
+      overflow: hidden;
+    }
+
+    .dl-ultra-flames svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dl-flame-layer-1 {
+      fill: var(--dl-ultra-color, var(--accent));
+      opacity: 0.34;
+      transform-origin: center bottom;
+      animation: dlUltraSway1 1.55s ease-in-out infinite alternate;
+    }
+
+    .dl-flame-layer-2 {
+      fill: var(--dl-ultra-color, var(--accent));
+      opacity: 0.22;
+      transform-origin: center bottom;
+      animation: dlUltraSway2 2.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes dlUltraSway1 {
+      0% { transform: scaleY(0.88) translateX(-3%) skewX(-3deg); }
+      50% { transform: scaleY(1.14) translateX(2%) skewX(2deg); }
+      100% { transform: scaleY(0.96) translateX(-1%) skewX(-2deg); }
+    }
+
+    @keyframes dlUltraSway2 {
+      0% { transform: scaleY(1.06) translateX(3%) skewX(3deg); }
+      50% { transform: scaleY(0.86) translateX(-2%) skewX(-3deg); }
+      100% { transform: scaleY(1.12) translateX(1%) skewX(2deg); }
+    }
+
+    .dl-stage-ember {
+      border-color: rgba(153, 27, 27, 0.38);
+      background: linear-gradient(180deg, var(--surface) 0%, rgba(127, 29, 29, 0.14) 100%);
+    }
+
+    .dl-stage-ember::after {
+      content: '';
+      position: absolute;
+      inset: auto 10% -6px 10%;
+      height: 18px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(220, 38, 38, 0.45), transparent 72%);
+      animation: dlEmberPulse 3.2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes dlEmberPulse {
+      0%, 100% { opacity: 0.35; transform: scaleX(0.92); }
+      50% { opacity: 0.85; transform: scaleX(1.06); }
+    }
+
+    .dl-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .dl-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .dl-desc-preview {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .dl-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .dl-burn-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .dl-burn-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s var(--spring);
+    }
+
+    .dl-burn-calm { background: var(--text-muted); }
+    .dl-burn-melting { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .dl-burn-burning { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .dl-burn-ultra { background: var(--dl-ultra-color, var(--accent)); box-shadow: 0 0 8px var(--dl-ultra-color, var(--accent)); }
+    .dl-burn-ember { background: #991b1b; }
+
+    .hold-btn {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      border-radius: 16px;
+      border: 1px solid var(--accent-ring);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s var(--spring), border-color 0.2s ease;
+    }
+
+    .hold-btn:active {
+      transform: scale(0.985);
+    }
+
+    .hold-btn-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-soft), var(--accent));
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hold-btn-label {
+      position: relative;
+      z-index: 2;
+      transition: color 0.18s ease;
+    }
+
+    .hold-btn.holding .hold-btn-label {
+      color: #ffffff;
+    }
+
+    .hold-btn.completed {
+      background: var(--type-practice-bar);
+      border-color: var(--type-practice-bar);
+      color: #ffffff;
+      animation: popCheck 0.42s var(--spring-bounce);
+    }
+
+    .dl-check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .dl-check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.8px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dl-check-row.is-done .dl-check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dl-check-row.is-done .dl-check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .flame-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring-bounce), border-color 0.2s ease;
+    }
+
+    .flame-swatch.active {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -3746,7 +4403,7 @@
           <header class="top-bar">
             <div>
               <h1 class="top-title">Дневник</h1>
-              <div class="top-sub" id="diarySubtitle">Посещаемость и оценки</div>
+              <div class="top-sub" id="diarySubtitle">Успеваемость и дедлайны</div>
             </div>
           </header>
 
@@ -3756,9 +4413,12 @@
           <div class="bottom-bar" id="diaryBottomBar">
             <div class="segment" id="diarySegment">
               <div class="seg-indicator" id="diarySegIndicator"></div>
-              <button class="seg-btn active" id="segDiaryAttBtn" data-diary-tab="attendance">Посещаемость</button>
-              <button class="seg-btn" id="segDiaryGradesBtn" data-diary-tab="grades">Оценки</button>
+              <button class="seg-btn active" id="segDiaryPerfBtn" data-diary-tab="performance">Успеваемость</button>
+              <button class="seg-btn" id="segDiaryDeadlinesBtn" data-diary-tab="deadlines">Дедлайны</button>
             </div>
+            <button class="compose-fab" id="addDeadlineFab" aria-label="Новый дедлайн" title="Добавить дедлайн" style="display:none;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
           </div>
         </section>
 
@@ -3815,7 +4475,7 @@
             <div class="onboard-top reveal reveal-d1">
               <div class="brand-pill">
                 <span class="brand-orb"></span>
-                <span>Pulse · v2.9</span>
+                <span>Pulse · v2.9.8</span>
               </div>
               <button class="icon-btn" id="onboardThemeBtn" aria-label="Сменить тему"></button>
             </div>
@@ -3869,10 +4529,16 @@
 
             <div class="welcome-actions reveal reveal-d6">
               <button class="full-btn" id="startAppBtn">Начать</button>
-              <button class="link-btn" id="openDetailsBtn">
-                Как это работает и разработчики
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
+              <div class="welcome-sub-actions">
+                <button class="link-btn" id="openFeaturesBtn">
+                  Возможности
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="link-btn" id="openDetailsBtn">
+                  О проекте
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -3947,7 +4613,99 @@
             <div class="settings-group" id="onboardCreditsGroup"></div>
 
             <div style="margin-top:auto;padding-top:8px;">
-              <button class="full-btn" id="finishDetailsBtn">Всё понятно — перейти в приложение</button>
+              <button class="full-btn" id="finishDetailsBtn">Перейти</button>
+            </div>
+          </div>
+
+          <!-- Page 3: Features Overview -->
+          <div class="onboard-page page-features">
+            <div class="onboard-top">
+              <button class="back-pill" id="backFromFeaturesBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                Назад
+              </button>
+              <span class="badge accent">Фишки</span>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <h2 class="top-title" style="margin-bottom:4px;">Возможности Pulse</h2>
+              <div class="top-sub">Всё для учёбы в одном минималистичном клиенте</div>
+            </div>
+
+            <div class="pillar-list" style="margin-bottom:16px;">
+              <div class="pillar-card">
+                <div class="pillar-icon accent">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4 14 2.5-7H22"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Автоотметка</div>
+                  <div class="pillar-desc">Отмечает по гибким правилам для каждого предмета и типа пар с естественной задержкой.</div>
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon" style="background:var(--warn-soft);border-color:rgba(217,119,6,0.28);color:var(--warn);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Заметки</div>
+                  <div class="pillar-desc">Личные заметки к любому дню, напоминания ко времени и закрепление на весь день в шторке.</div>
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon campus">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Общая информация о предмете</div>
+                  <div class="pillar-desc">Все преподаватели, ближайшие пары, файлы, посещаемость и правила на одном экране.</div>
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon privacy">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Чаты с преподавателями и файлы группы</div>
+                  <div class="pillar-desc">Переписка с вложениями, новые сообщения преподавателям и быстрая загрузка файлов группы.</div>
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon accent">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Оценки и посещаемость</div>
+                  <div class="pillar-desc">Дневник со средним баллом, деталями пропусков, аттестациями и итоговым контролем.</div>
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon campus">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Расписание</div>
+                  <div class="pillar-desc">Плавная лента по дням с цветами типов пар, выбором подгрупп и быстрой осью дней недели.</div>
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon privacy">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Календарь</div>
+                  <div class="pillar-desc">Весь семестр по месяцам с цветными точками пар, заметок и мгновенным переходом на дату.</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:auto;padding-top:4px;">
+              <button class="full-btn" id="finishFeaturesBtn">Начать</button>
             </div>
           </div>
         </div>
@@ -3982,23 +4740,53 @@
        * КОНФИГУРАЦИЯ ПРИЛОЖЕНИЯ И КРЕДИТЫ РАЗРАБОТЧИКОВ
        * Вставьте сюда реальные имена, роли и ссылки на GitHub разработчиков.
        * ===================================================================== */
-      const APP_VERSION = 'v2.9';
-      const APP_BUILD = '02.09.00';
+      const APP_VERSION = 'v2.9.8';
+      const APP_BUILD = '02.09.08';
       const DEV_SECRET_PASSWORD = 'данИИл';
       const EASTER_EGG_PASSWORD = 'Данила';
+      const IVT_BONUS_PASSWORD = 'ИВТ-2612';
       const DEV_TAP_THRESHOLD = 5;
-      const PRIMARY_REPO_URL = 'https://github.com/daniilxfk62-ctrl/bonch-autocheck';
+      const NOTE_VISIBLE_LIMIT = 5;
+      const NOTE_INLINE_EXPAND_MAX = 10;
+      const ACCENT_PRESETS = {
+        purple: {
+          name: 'Pulse',
+          light: ['#7c3aed', 'rgba(124, 58, 237, 0.10)', 'rgba(124, 58, 237, 0.25)'],
+          dark: ['#9d74ff', 'rgba(157, 116, 255, 0.18)', 'rgba(157, 116, 255, 0.38)']
+        },
+        blue: {
+          name: 'Синий',
+          light: ['#007aff', 'rgba(0, 122, 255, 0.11)', 'rgba(0, 122, 255, 0.28)'],
+          dark: ['#3898ff', 'rgba(56, 152, 255, 0.18)', 'rgba(56, 152, 255, 0.38)']
+        },
+        emerald: {
+          name: 'Изумруд',
+          light: ['#059669', 'rgba(5, 150, 105, 0.11)', 'rgba(5, 150, 105, 0.28)'],
+          dark: ['#34d399', 'rgba(52, 211, 153, 0.17)', 'rgba(52, 211, 153, 0.36)']
+        },
+        amber: {
+          name: 'Янтарь',
+          light: ['#d97706', 'rgba(217, 119, 6, 0.12)', 'rgba(217, 119, 6, 0.28)'],
+          dark: ['#fbbf24', 'rgba(251, 191, 36, 0.16)', 'rgba(251, 191, 36, 0.36)']
+        },
+        mono: {
+          name: 'Моно',
+          light: ['#18181b', 'rgba(24, 24, 27, 0.09)', 'rgba(24, 24, 27, 0.24)'],
+          dark: ['#e4e4e7', 'rgba(228, 228, 231, 0.14)', 'rgba(228, 228, 231, 0.32)']
+        }
+      };
+      const PRIMARY_REPO_URL = 'https://github.com/Daniitl/bonch-autocheck';
       const FALLBACK_REPO_URL = 'https://github.com/g1tm4estr0/bonch-autocheck';
       const STAR_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 дней
       const STAR_FIRST_DELAY_MS = 3 * 24 * 60 * 60 * 1000; // первый раз через 3 дня
       const DEVELOPERS = [
         {
-          name: 'daniilxfk62-ctrl',
-          initials: 'DX',
+          name: 'Daniitl',
+          initials: 'DL',
           role: 'Сделал изначальный бэкенд и выпустил первую версию приложения',
           extra: '',
           githubHandle: 'GitHub',
-          githubUrl: 'https://github.com/daniilxfk62-ctrl'
+          githubUrl: 'https://github.com/Daniitl'
         },
         {
           name: 'g1tm4estr0',
@@ -4027,6 +4815,8 @@
       const INITIAL_STATE = {
         onboardingSeen: false,
         devModeUnlocked: false,
+        ivt2612Unlocked: false,
+        accentPreset: 'purple',
         firstSeenAt: 0,
         starLastDismissedAt: 0,
         dismissedUpdateVersion: '',
@@ -4039,12 +4829,18 @@
         scanStatus: '',
         logs: [],
         autoDelay: 'random',
+        checkInterval: '1',
+        autoUpdateHours: '2',
         antiKick: true,
         autoTypes: { Лекция: true, Практика: true, Лаба: true },
         subjectRules: {},
         groupChoices: {},
         subgroupsPrompted: false,
         dayNotes: {},
+        subjectNotes: {},
+        deadlines: [],
+        showDoneDeadlines: false,
+        ultraFlameColor: '',
         scheduleFilter: 'Все',
         activeGlobalDayIdx: 0,
         msgSubTab: 'personal',
@@ -4052,7 +4848,7 @@
         filesTeacherFilter: null,
         groupMessagesByDate: false,
         serverWarning: '',
-        diarySubTab: 'attendance',
+        diarySubTab: 'performance',
         countExcusedAsAttended: false,
         account: {
           loggedIn: false,
@@ -4090,6 +4886,11 @@
           if (!merged.subjectRules) merged.subjectRules = {};
           if (!merged.groupChoices || typeof merged.groupChoices !== 'object') merged.groupChoices = {};
           if (!merged.dayNotes || typeof merged.dayNotes !== 'object') merged.dayNotes = {};
+          if (!merged.subjectNotes || typeof merged.subjectNotes !== 'object') merged.subjectNotes = {};
+          if (!Array.isArray(merged.deadlines)) merged.deadlines = [];
+          if (merged.diarySubTab === 'attendance' || merged.diarySubTab === 'grades') {
+            merged.diarySubTab = 'performance';
+          }
           if (!merged.firstSeenAt) merged.firstSeenAt = Date.now();
           merged.updateInfo = null;
           // Runtime backend data is never restored from localStorage
@@ -4112,6 +4913,8 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             onboardingSeen: !!state.onboardingSeen,
             devModeUnlocked: !!state.devModeUnlocked,
+            ivt2612Unlocked: !!state.ivt2612Unlocked,
+            accentPreset: state.accentPreset || 'purple',
             firstSeenAt: state.firstSeenAt || Date.now(),
             starLastDismissedAt: state.starLastDismissedAt || 0,
             dismissedUpdateVersion: state.dismissedUpdateVersion || '',
@@ -4121,13 +4924,18 @@
             msgSubTab: state.msgSubTab,
             groupMessagesByDate: !!state.groupMessagesByDate,
             diarySubTab: state.diarySubTab,
+            deadlines: state.deadlines || [],
+            ultraFlameColor: state.ultraFlameColor || '',
             countExcusedAsAttended: !!state.countExcusedAsAttended,
             autoDelay: state.autoDelay,
+            checkInterval: state.checkInterval || '1',
+            autoUpdateHours: state.autoUpdateHours || '2',
             antiKick: !!state.antiKick,
             subjectRules: state.subjectRules,
             groupChoices: state.groupChoices,
             subgroupsPrompted: !!state.subgroupsPrompted,
-            dayNotes: state.dayNotes
+            dayNotes: state.dayNotes,
+            subjectNotes: state.subjectNotes || {}
           }));
         } catch (e) {}
       }
@@ -4135,7 +4943,8 @@
       let state = loadState();
       let toastTimer = null;
       let checkingIds = new Set();
-      let lastMtimes = { days: '', cat: -1, diary: -1, messages: -1, files: -1, profile: -1, teachers: -1, notes: -1 };
+      let expandedNoteDates = {};
+      let lastMtimes = { days: '', cat: -1, diary: -1, messages: -1, files: -1, profile: -1, teachers: -1, notes: -1, subjectNotes: -1, deadlines: -1 };
       let rawSemesterDays = [];
       let lessonOrderMap = {};
       let currentWeekNum = 0;
@@ -4693,7 +5502,7 @@
                 <span><strong>${escapeHtml(resolveFullTeacherName(o.label))}</strong><br/><span style="font-size:11px;opacity:0.75;">${escapeHtml(o.sublabel)}</span></span>
               </button>
             `).join('') + `
-              <button type="button" class="toggle-chip ${isAll ? 'active' : ''}" data-sg-key="${escapeHtml(c.key)}" data-sg-val="ALL" style="height:36px;">Показывать всех</button>
+              <button type="button" class="toggle-chip ${isAll ? 'active' : ''}" data-sg-key="${escapeHtml(c.key)}" data-sg-val="ALL" style="height:36px;">Все</button>
             `;
             return `
               <div class="rule-card">
@@ -4803,6 +5612,8 @@
         if (force) {
           const cfg = safeParse(bridgeRead('getSavedConfig', '{}'), {});
           if (cfg.autoDelay) state.autoDelay = cfg.autoDelay;
+          if (cfg.interval != null && cfg.interval !== '') state.checkInterval = String(cfg.interval);
+          if (cfg.autoUpdateHours != null && cfg.autoUpdateHours !== '') state.autoUpdateHours = String(cfg.autoUpdateHours);
           if (typeof cfg.antiKick === 'boolean') state.antiKick = cfg.antiKick;
           if (cfg.themeMode) state.themeMode = cfg.themeMode;
           applySmartRulesFromBridge(bridgeRead('getSmartRules', '{}'));
@@ -4811,6 +5622,8 @@
             state.groupChoices = gc;
           }
           syncDayNotesFromBridge();
+          syncSubjectNotesFromBridge();
+          syncDeadlinesFromBridge();
         }
 
         if (force || st.profileMtime !== lastMtimes.profile) {
@@ -4884,6 +5697,18 @@
           syncDayNotesFromBridge();
           needToday = true;
           needSchedule = true;
+        }
+
+        if (!force && st.subjectNotesMtime != null && st.subjectNotesMtime !== lastMtimes.subjectNotes) {
+          lastMtimes.subjectNotes = st.subjectNotesMtime || 0;
+          syncSubjectNotesFromBridge();
+          needDiary = true;
+        }
+
+        if (!force && st.deadlinesMtime != null && st.deadlinesMtime !== lastMtimes.deadlines) {
+          lastMtimes.deadlines = st.deadlinesMtime || 0;
+          syncDeadlinesFromBridge();
+          needDiary = true;
         }
 
         const updRaw = bridgeRead('getUpdateInfo', '');
@@ -4990,8 +5815,210 @@
         }
       }
 
+      function normalizeSubjectNoteKey(subj) {
+        return String(subj || '').trim().toLowerCase().replace(/ё/g, 'е');
+      }
+
+      function syncSubjectNotesFromBridge() {
+        if (!HAS_BRIDGE) return;
+        const raw = bridgeRead('getSubjectNotes', '');
+        const fromDisk = safeParse(raw, null);
+        if (fromDisk && typeof fromDisk === 'object' && Object.keys(fromDisk).length > 0) {
+          state.subjectNotes = fromDisk;
+          saveState();
+        } else if (state.subjectNotes && Object.keys(state.subjectNotes).length > 0) {
+          try {
+            if (window.AndroidBridge.saveSubjectNotes) {
+              window.AndroidBridge.saveSubjectNotes(JSON.stringify(state.subjectNotes));
+            }
+          } catch (e) {}
+        }
+      }
+
+      function persistSubjectNotes() {
+        saveState();
+        if (HAS_BRIDGE && window.AndroidBridge.saveSubjectNotes) {
+          try { window.AndroidBridge.saveSubjectNotes(JSON.stringify(state.subjectNotes || {})); } catch (e) {}
+        }
+      }
+
+      function getSubjectNote(subjectName) {
+        const key = normalizeSubjectNoteKey(subjectName);
+        if (!key || !state.subjectNotes) return '';
+        return String(state.subjectNotes[key] || '').trim();
+      }
+
+      function setSubjectNote(subjectName, text) {
+        const key = normalizeSubjectNoteKey(subjectName);
+        if (!key) return;
+        if (!state.subjectNotes || typeof state.subjectNotes !== 'object') state.subjectNotes = {};
+        const clean = String(text || '').trim().slice(0, 60);
+        if (clean) state.subjectNotes[key] = clean;
+        else delete state.subjectNotes[key];
+        persistSubjectNotes();
+        renderDiary();
+      }
+
+      function renderSubjectNoteChipHtml(subjectName) {
+        const note = getSubjectNote(subjectName);
+        if (!note) return '';
+        return `<span class="subj-note-chip" title="${escapeHtml(note)}">${escapeHtml(note)}</span>`;
+      }
+
+      function openSubjectNoteSheet(subjectName, onAfterSave) {
+        const current = getSubjectNote(subjectName);
+        const presets = ['Зачёт', 'Автомат', 'Сдать ЛР', 'Экзамен', 'Долг'];
+        openSheet(`
+          <div class="sheet-title">Краткая заметка</div>
+          <div class="sheet-sub">${escapeHtml(subjectName)}</div>
+          <form id="subjNoteForm">
+            <div class="field">
+              <label for="subjNoteInput">Пометка (до 60 символов)</label>
+              <input id="subjNoteInput" type="text" maxlength="60" placeholder="Например: Зачёт автоматом" value="${escapeHtml(current)}" autocomplete="off" />
+            </div>
+            <div class="chip-group" style="margin-top:0;margin-bottom:14px;">
+              ${presets.map((p) => `<button type="button" class="toggle-chip" data-sn-preset="${escapeHtml(p)}">${escapeHtml(p)}</button>`).join('')}
+            </div>
+            <div style="display:flex;gap:8px;">
+              ${current ? '<button type="button" class="full-btn danger" id="clearSubjNoteBtn" style="flex:0.8;">Удалить</button>' : ''}
+              <button type="submit" class="full-btn accent" style="flex:1.4;">Сохранить</button>
+            </div>
+          </form>
+        `);
+
+        const input = $('subjNoteInput');
+        setTimeout(() => { if (input) input.focus(); }, 120);
+
+        $('sheetContent').querySelectorAll('[data-sn-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (input) {
+              input.value = btn.dataset.snPreset;
+              input.focus();
+            }
+          });
+        });
+
+        const clearBtn = $('clearSubjNoteBtn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            setSubjectNote(subjectName, '');
+            closeSheet();
+            showToast('Заметка удалена');
+            if (typeof onAfterSave === 'function') onAfterSave();
+          });
+        }
+
+        $('subjNoteForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = input ? input.value.trim() : '';
+          setSubjectNote(subjectName, val);
+          closeSheet();
+          showToast(val ? 'Заметка сохранена' : 'Заметка очищена', val ? 'success' : '');
+          if (typeof onAfterSave === 'function') onAfterSave();
+        });
+      }
+
+      const CHECK_INTERVAL_OPTIONS = [
+        { val: '0.25', label: '15 сек' },
+        { val: '0.5', label: '30 сек' },
+        { val: '0.75', label: '45 сек' },
+        { val: '1', label: '1 мин' },
+        { val: '2', label: '2 мин' },
+        { val: '3', label: '3 мин' },
+        { val: '5', label: '5 мин' },
+        { val: '10', label: '10 мин' }
+      ];
+
+      function formatCheckIntervalLabel(val) {
+        const s = String(val || '1');
+        const found = CHECK_INTERVAL_OPTIONS.find((o) => Number(o.val) === Number(s));
+        if (found) return found.label;
+        const num = Number(s);
+        if (!Number.isNaN(num) && num > 0) {
+          return num < 1 ? `${Math.round(num * 60)} сек` : `${num} мин`;
+        }
+        return '1 мин';
+      }
+
+      function openCheckIntervalWheelSheet() {
+        const curNum = Number(state.checkInterval || '1');
+        let selectedIdx = CHECK_INTERVAL_OPTIONS.findIndex((o) => Number(o.val) === curNum);
+        if (selectedIdx < 0) selectedIdx = 3;
+
+        openSheet(`
+          <div class="sheet-title">Интервал проверки отметки</div>
+          <div class="sheet-sub">Как часто проверять кнопку во время пары. При редких проверках (&gt;20 мин) сессия ЛК автоматически переподключится.</div>
+          <div class="wheel-picker">
+            <div class="wheel-highlight"></div>
+            <div class="wheel-track" id="intervalWheelTrack">
+              ${CHECK_INTERVAL_OPTIONS.map((o, i) => `
+                <div class="wheel-item tabular ${i === selectedIdx ? 'active' : ''}" data-wheel-idx="${i}">${escapeHtml(o.label)}</div>
+              `).join('')}
+            </div>
+          </div>
+          <button type="button" class="full-btn accent" id="saveWheelIntervalBtn">Выбрать · ${escapeHtml(CHECK_INTERVAL_OPTIONS[selectedIdx].label)}</button>
+        `);
+
+        const track = $('intervalWheelTrack');
+        const saveBtn = $('saveWheelIntervalBtn');
+        const ITEM_H = 44;
+
+        function updateActive(idx) {
+          selectedIdx = Math.max(0, Math.min(CHECK_INTERVAL_OPTIONS.length - 1, idx));
+          track.querySelectorAll('.wheel-item').forEach((el, i) => {
+            el.classList.toggle('active', i === selectedIdx);
+          });
+          if (saveBtn) saveBtn.textContent = `Выбрать · ${CHECK_INTERVAL_OPTIONS[selectedIdx].label}`;
+        }
+
+        requestAnimationFrame(() => {
+          track.scrollTop = selectedIdx * ITEM_H;
+        });
+
+        let scrollTimer = null;
+        track.addEventListener('scroll', () => {
+          const idx = Math.round(track.scrollTop / ITEM_H);
+          updateActive(idx);
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            track.scrollTo({ top: selectedIdx * ITEM_H, behavior: 'smooth' });
+          }, 120);
+        }, { passive: true });
+
+        track.querySelectorAll('.wheel-item').forEach((el) => {
+          el.addEventListener('click', () => {
+            const idx = Number(el.dataset.wheelIdx);
+            updateActive(idx);
+            track.scrollTo({ top: idx * ITEM_H, behavior: 'smooth' });
+          });
+        });
+
+        saveBtn.addEventListener('click', () => {
+          const chosen = CHECK_INTERVAL_OPTIONS[selectedIdx];
+          state.checkInterval = chosen.val;
+          saveState();
+          if (HAS_BRIDGE && window.AndroidBridge && typeof window.AndroidBridge.saveCheckInterval === 'function') {
+            try { window.AndroidBridge.saveCheckInterval(chosen.val); } catch (e) {}
+          }
+          renderSettings();
+          closeSheet();
+          showToast(`Интервал проверки: ${chosen.label}`, 'success');
+        });
+      }
+
+      function getAllDayNoteLimits() {
+        return state.ivt2612Unlocked
+          ? { maxCount: 2, maxChars: 200 }
+          : { maxCount: 1, maxChars: 100 };
+      }
+
+      function countAllDayNotes(dateStr, excludeId) {
+        return getNotesForDate(dateStr).filter((n) => n && n.timeMode === 'allday' && n.id !== excludeId).length;
+      }
+
       function formatNoteTimeLabel(n) {
         if (!n) return '';
+        if (n.timeMode === 'allday') return 'Весь день';
         if (n.timeMode === 'morning') return `Утром · ${n.timeStart || '08:00'}`;
         if (n.timeMode === 'range') {
           if (n.timeStart && n.timeEnd) return `${n.timeStart}–${n.timeEnd}`;
@@ -5000,23 +6027,103 @@
         return '';
       }
 
+      function renderDayNotesBoxHtml(dateStr, notes, opts) {
+        if (!Array.isArray(notes) || !notes.length) return '';
+        const o = opts || {};
+        const total = notes.length;
+        const canInlineExpand = total > NOTE_VISIBLE_LIMIT && total <= NOTE_INLINE_EXPAND_MAX;
+        const isExpanded = canInlineExpand && !!expandedNoteDates[dateStr];
+        const visibleNotes = isExpanded ? notes : notes.slice(0, NOTE_VISIBLE_LIMIT);
+
+        let moreBtnHtml = '';
+        if (total > NOTE_VISIBLE_LIMIT) {
+          if (canInlineExpand) {
+            moreBtnHtml = `<button type="button" class="day-notes-more-btn" data-toggle-notes-expand="${escapeHtml(dateStr)}">${isExpanded ? 'Скрыть' : 'Ещё'}</button>`;
+          } else {
+            moreBtnHtml = `<button type="button" class="day-notes-more-btn" data-open-notes-modal="${escapeHtml(dateStr)}" data-notes-title="${escapeHtml(o.titleLabel || dateStr)}">Ещё</button>`;
+          }
+        }
+
+        const boxIdAttr = o.id ? ` id="${escapeHtml(o.id)}"` : '';
+        const boxDataAttr = o.id ? '' : ` data-open-notes="${escapeHtml(dateStr)}" data-notes-title="${escapeHtml(o.titleLabel || dateStr)}"`;
+
+        return `
+          <div class="day-notes-box tap${o.anim ? ' anim-in' : ''}"${boxIdAttr}${boxDataAttr}>
+            <div class="day-notes-head">
+              <span>${escapeHtml(o.heading || `Заметки (${total})`)}</span>
+              <span>${escapeHtml(o.actionLabel || 'Изменить')}</span>
+            </div>
+            ${visibleNotes.map((n) => {
+              const tl = formatNoteTimeLabel(n);
+              const badgeColor = n.timeMode === 'allday' ? 'var(--warn)' : 'var(--accent)';
+              return `
+                <div class="day-note-item">
+                  <span class="day-note-dot" style="${n.timeMode === 'allday' ? 'background:var(--warn);' : ''}"></span>
+                  <span class="day-note-text">${tl ? `<strong class="tabular" style="font-size:11.5px;color:${badgeColor};margin-right:5px;">${escapeHtml(tl)}</strong>` : ''}${escapeHtml(n.text)}</span>
+                </div>
+              `;
+            }).join('')}
+            ${moreBtnHtml}
+          </div>
+        `;
+      }
+
       function addDayNote(dateStr, text, opts) {
         const clean = String(text || '').trim();
-        if (!dateStr || !clean) return;
+        if (!dateStr || !clean) return { ok: false, error: 'Введите текст заметки' };
         const o = opts || {};
+        const mode = o.timeMode || 'none';
+        if (mode === 'allday') {
+          const lim = getAllDayNoteLimits();
+          if (countAllDayNotes(dateStr, null) >= lim.maxCount) {
+            return { ok: false, error: `Макс. ${lim.maxCount} заметка «Весь день» на дату` };
+          }
+          if (clean.length > lim.maxChars) {
+            return { ok: false, error: `Макс. ${lim.maxChars} симв. для «Весь день»` };
+          }
+        }
         if (!state.dayNotes || typeof state.dayNotes !== 'object') state.dayNotes = {};
         if (!Array.isArray(state.dayNotes[dateStr])) state.dayNotes[dateStr] = [];
         state.dayNotes[dateStr].push({
           id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           text: clean,
-          timeMode: o.timeMode || 'none',
-          timeStart: o.timeStart || '',
-          timeEnd: o.timeEnd || '',
-          notify: !!o.notify
+          timeMode: mode,
+          timeStart: mode === 'morning' || mode === 'range' ? (o.timeStart || '') : '',
+          timeEnd: mode === 'range' ? (o.timeEnd || '') : '',
+          notify: mode === 'allday' ? true : !!o.notify
         });
         persistDayNotes();
         renderToday();
         renderSchedule();
+        return { ok: true };
+      }
+
+      function updateDayNote(dateStr, noteId, text, opts) {
+        const clean = String(text || '').trim();
+        if (!dateStr || !noteId || !clean) return { ok: false, error: 'Введите текст заметки' };
+        const list = getNotesForDate(dateStr);
+        const item = list.find((n) => n.id === noteId);
+        if (!item) return { ok: false, error: 'Заметка не найдена' };
+        const o = opts || {};
+        const mode = o.timeMode || 'none';
+        if (mode === 'allday') {
+          const lim = getAllDayNoteLimits();
+          if (countAllDayNotes(dateStr, noteId) >= lim.maxCount) {
+            return { ok: false, error: `Макс. ${lim.maxCount} заметка «Весь день» на дату` };
+          }
+          if (clean.length > lim.maxChars) {
+            return { ok: false, error: `Макс. ${lim.maxChars} симв. для «Весь день»` };
+          }
+        }
+        item.text = clean;
+        item.timeMode = mode;
+        item.timeStart = mode === 'morning' || mode === 'range' ? (o.timeStart || '') : '';
+        item.timeEnd = mode === 'range' ? (o.timeEnd || '') : '';
+        item.notify = mode === 'allday' ? true : !!o.notify;
+        persistDayNotes();
+        renderToday();
+        renderSchedule();
+        return { ok: true };
       }
 
       function toggleDayNoteNotify(dateStr, noteId) {
@@ -5038,6 +6145,7 @@
         state.dayNotes[dateStr] = state.dayNotes[dateStr].filter((n) => n.id !== noteId);
         if (!state.dayNotes[dateStr].length) {
           delete state.dayNotes[dateStr];
+          delete expandedNoteDates[dateStr];
         }
         persistDayNotes();
         renderToday();
@@ -5050,78 +6158,172 @@
         let draftStart = '08:00';
         let draftEnd = '10:00';
         let draftNotify = false;
+        let editingNoteId = null;
+        let editingOrigText = '';
 
-        function renderSheetBody(preserveText) {
+        function autoSizeTextarea(ta) {
+          if (!ta) return;
+          ta.style.height = 'auto';
+          ta.style.height = Math.min(110, Math.max(20, ta.scrollHeight)) + 'px';
+        }
+
+        function renderSheetBody(preserveText, focusInput) {
           const notes = getNotesForDate(dateStr);
+          const lim = getAllDayNoteLimits();
+          const curText = preserveText || '';
+          const isAllDay = draftMode === 'allday';
+
           const listHtml = notes.length
-            ? `<div class="diary-detail-list">${notes.map((n) => {
+            ? `<div class="notes-sheet-list" id="notesSheetList">${notes.map((n) => {
                 const tLabel = formatNoteTimeLabel(n);
+                const isEditingRow = editingNoteId === n.id;
+                const isPin = n.timeMode === 'allday';
                 const metaHtml = (tLabel || n.notify)
-                  ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;">
-                      ${tLabel ? `<span class="note-meta-pill tabular">${escapeHtml(tLabel)}</span>` : ''}
-                      ${n.notify ? '<span class="note-meta-pill notify-on">🔔 Уведомление</span>' : ''}
+                  ? `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;">
+                      ${tLabel ? `<span class="note-meta-pill tabular ${isPin ? 'pin-on' : ''}">${escapeHtml(tLabel)}</span>` : ''}
+                      ${n.notify ? `<span class="note-meta-pill ${isPin ? 'pin-on' : 'notify-on'}">${isPin ? '📌 В шторке' : '🔔 Пуш'}</span>` : ''}
                     </div>`
                   : '';
                 return `
-                  <div class="note-sheet-row">
+                  <div class="note-sheet-row ${isEditingRow ? 'is-editing' : ''}">
                     <div style="min-width:0;flex:1;">
-                      <div style="font-size:13.5px;line-height:1.38;word-break:break-word;">${escapeHtml(n.text)}</div>
+                      <div class="note-sheet-text">${escapeHtml(n.text)}</div>
                       ${metaHtml}
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                      <button type="button" class="icon-btn sm" data-toggle-note-notify="${escapeHtml(n.id)}" aria-label="Уведомление" title="${n.notify ? 'Выключить уведомление' : 'Включить уведомление'}" style="width:28px;height:28px;${n.notify ? 'background:var(--accent-soft);border-color:var(--accent-ring);color:var(--accent);' : ''}">
+                    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                      <button type="button" class="note-edit-btn" data-edit-note="${escapeHtml(n.id)}" aria-label="Изменить" title="Изменить">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      </button>
+                      <button type="button" class="icon-btn sm" data-toggle-note-notify="${escapeHtml(n.id)}" aria-label="Уведомление" title="${n.notify ? 'Выкл пуш' : 'Вкл пуш'}" style="width:28px;height:28px;${n.notify ? 'background:var(--accent-soft);border-color:var(--accent-ring);color:var(--accent);' : ''}">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                       </button>
-                      <button type="button" class="note-del-btn" data-del-note="${escapeHtml(n.id)}" aria-label="Удалить заметку">✕</button>
+                      <button type="button" class="note-del-btn" data-del-note="${escapeHtml(n.id)}" aria-label="Удалить">✕</button>
                     </div>
                   </div>
                 `;
               }).join('')}</div>`
-            : `<div class="empty-day" style="padding:14px 8px;">
+            : `<div class="notes-sheet-list" id="notesSheetList"><div class="empty-day" style="padding:18px 8px;">
                 <strong>Заметок нет</strong>
-                <span>Добавьте заметку со временем и напоминанием — она появится в расписании и календаре.</span>
-              </div>`;
+                <span>Напишите заметку ниже — она появится в расписании и календаре.</span>
+              </div></div>`;
 
           const timeInputsHtml = draftMode === 'morning'
-            ? `<div class="note-time-row"><span class="row-sub" style="margin:0;">Время утром:</span><input type="time" class="note-time-input tabular" id="noteTimeStart" value="${escapeHtml(draftStart)}" /></div>`
+            ? `<div class="note-time-row" style="margin-top:0;"><span class="row-sub" style="margin:0;">Утром:</span><input type="time" class="note-time-input tabular" id="noteTimeStart" value="${escapeHtml(draftStart)}" /></div>`
             : (draftMode === 'range'
-                ? `<div class="note-time-row">
+                ? `<div class="note-time-row" style="margin-top:0;">
                     <input type="time" class="note-time-input tabular" id="noteTimeStart" value="${escapeHtml(draftStart)}" aria-label="Начало" />
                     <span class="row-sub" style="margin:0;">—</span>
                     <input type="time" class="note-time-input tabular" id="noteTimeEnd" value="${escapeHtml(draftEnd)}" aria-label="Конец" />
                   </div>`
                 : '');
 
+          const editBannerHtml = editingNoteId
+            ? `<div class="tg-edit-banner">
+                <div class="tg-edit-banner-body">
+                  <div class="tg-edit-banner-title">Изменение</div>
+                  <div class="tg-edit-banner-preview">${escapeHtml(editingOrigText)}</div>
+                </div>
+                <button type="button" id="cancelEditNoteBtn" aria-label="Отмена" style="border:none;background:transparent;color:var(--text-secondary);font-size:15px;padding:2px 4px;cursor:pointer;">✕</button>
+              </div>`
+            : '';
+
+          const pinnedCount = countAllDayNotes(dateStr, editingNoteId);
+          const pinHintHtml = isAllDay
+            ? `<div class="row-sub" style="margin:0;font-size:11px;">Висит в шторке весь день · ${pinnedCount}/${lim.maxCount} на дату · до ${lim.maxChars} симв.${state.ivt2612Unlocked ? ' (ИВТ-2612)' : ''}</div>`
+            : '';
+
+          const counterHtml = isAllDay
+            ? `<span class="tg-note-counter tabular ${curText.trim().length > lim.maxChars ? 'is-over' : ''}" id="noteCharCounter">${curText.trim().length}/${lim.maxChars}</span>`
+            : '';
+
+          const sendIcon = editingNoteId
+            ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+            : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
+
           openSheet(`
-            <div class="sheet-title">Заметки</div>
-            <div class="sheet-sub">${escapeHtml(titleLabel || dateStr)}</div>
-            ${listHtml}
-            <form id="dayNoteForm" style="padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--border);">
-              <div class="field" style="margin-bottom:8px;">
-                <input type="text" id="dayNoteInput" placeholder="Текст заметки..." autocomplete="off" value="${escapeHtml(preserveText || '')}" />
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-shrink:0;">
+              <div>
+                <div class="sheet-title" style="margin-bottom:0;">Заметки</div>
+                <div class="sheet-sub" style="margin-bottom:8px;">${escapeHtml(titleLabel || dateStr)}</div>
               </div>
-              <div class="chip-group" style="margin-top:0;">
-                <button type="button" class="toggle-chip ${draftMode === 'none' ? 'active' : ''}" data-note-mode="none">Без времени</button>
+              <span class="badge tabular">${notes.length}</span>
+            </div>
+            ${listHtml}
+            <form class="tg-note-composer" id="dayNoteForm">
+              ${editBannerHtml}
+              <div class="tg-note-chips">
+                <button type="button" class="toggle-chip ${draftMode === 'none' ? 'active' : ''}" data-note-mode="none">Без</button>
                 <button type="button" class="toggle-chip ${draftMode === 'morning' ? 'active' : ''}" data-note-mode="morning">Утром</button>
                 <button type="button" class="toggle-chip ${draftMode === 'range' ? 'active' : ''}" data-note-mode="range">С — до</button>
+                <button type="button" class="toggle-chip ${draftMode === 'allday' ? 'active' : ''}" data-note-mode="allday">Весь день</button>
+                ${!isAllDay ? `<button type="button" class="toggle-chip ${draftNotify ? 'active' : ''}" id="noteNotifyToggleChip" title="Уведомление">🔔</button>` : ''}
               </div>
               ${timeInputsHtml}
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-                <div>
-                  <div class="row-title" style="font-size:13px;">Напомнить уведомлением</div>
-                  <div class="row-sub" style="font-size:11px;">${draftNotify ? (draftMode === 'range' ? 'В начале интервала' : 'Утром в ' + draftStart) : 'Без пуш-уведомления'}</div>
+              ${pinHintHtml}
+              <div class="tg-note-bar">
+                <div class="tg-note-input-wrap">
+                  <textarea rows="1" class="tg-note-textarea" id="dayNoteInput" placeholder="${editingNoteId ? 'Изменить заметку...' : 'Заметка...'}">${escapeHtml(curText)}</textarea>
+                  ${counterHtml}
                 </div>
-                <button type="button" class="switch" id="noteNotifySwitch" role="switch" aria-checked="${draftNotify}" style="transform:scale(0.86);transform-origin:right center;"></button>
+                <button type="submit" class="send-btn" aria-label="${editingNoteId ? 'Сохранить' : 'Добавить'}">${sendIcon}</button>
               </div>
-              <button type="submit" class="full-btn" style="height:40px;margin-top:10px;font-size:13.5px;">Добавить заметку</button>
             </form>
-          `);
+          `, { tall: true });
+
+          const ta = $('dayNoteInput');
+          autoSizeTextarea(ta);
+          if (ta) {
+            ta.addEventListener('input', () => {
+              autoSizeTextarea(ta);
+              const cc = $('noteCharCounter');
+              if (cc) {
+                const len = ta.value.trim().length;
+                cc.textContent = `${len}/${lim.maxChars}`;
+                cc.classList.toggle('is-over', len > lim.maxChars);
+              }
+            });
+            if (focusInput) {
+              setTimeout(() => {
+                ta.focus();
+                ta.selectionStart = ta.selectionEnd = ta.value.length;
+              }, 40);
+            }
+          }
+
+          $('sheetContent').querySelectorAll('[data-edit-note]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = getNotesForDate(dateStr).find((x) => x.id === btn.dataset.editNote);
+              if (!target) return;
+              editingNoteId = target.id;
+              editingOrigText = target.text;
+              draftMode = target.timeMode || 'none';
+              draftStart = target.timeStart || (draftMode === 'range' ? '09:00' : '08:00');
+              draftEnd = target.timeEnd || '10:30';
+              draftNotify = draftMode === 'allday' ? true : !!target.notify;
+              renderSheetBody(target.text, true);
+            });
+          });
+
+          const cancelEdit = $('cancelEditNoteBtn');
+          if (cancelEdit) {
+            cancelEdit.addEventListener('click', () => {
+              editingNoteId = null;
+              editingOrigText = '';
+              draftMode = 'none';
+              draftNotify = false;
+              renderSheetBody('');
+            });
+          }
 
           $('sheetContent').querySelectorAll('[data-del-note]').forEach((btn) => {
             btn.addEventListener('click', () => {
+              if (editingNoteId === btn.dataset.delNote) {
+                editingNoteId = null;
+                editingOrigText = '';
+              }
               deleteDayNote(dateStr, btn.dataset.delNote);
               renderSheetBody($('dayNoteInput') ? $('dayNoteInput').value : '');
-              showToast('Заметка удалена');
+              showToast('Удалено');
             });
           });
 
@@ -5129,25 +6331,27 @@
             btn.addEventListener('click', () => {
               toggleDayNoteNotify(dateStr, btn.dataset.toggleNoteNotify);
               renderSheetBody($('dayNoteInput') ? $('dayNoteInput').value : '');
-              showToast('Уведомление обновлено');
+              showToast('Обновлено');
             });
           });
 
           $('sheetContent').querySelectorAll('[data-note-mode]').forEach((btn) => {
             btn.addEventListener('click', () => {
-              const curTxt = $('dayNoteInput') ? $('dayNoteInput').value : '';
+              const curVal = $('dayNoteInput') ? $('dayNoteInput').value : '';
               draftMode = btn.dataset.noteMode;
               if (draftMode === 'morning') {
-                draftStart = '08:00';
+                draftStart = draftStart || '08:00';
                 draftNotify = true;
               } else if (draftMode === 'range') {
-                draftStart = '09:00';
-                draftEnd = '10:30';
+                draftStart = draftStart || '09:00';
+                draftEnd = draftEnd || '10:30';
+                draftNotify = true;
+              } else if (draftMode === 'allday') {
                 draftNotify = true;
               } else {
                 draftNotify = false;
               }
-              renderSheetBody(curTxt);
+              renderSheetBody(curVal, true);
             });
           });
 
@@ -5156,33 +6360,46 @@
           const teEl = $('noteTimeEnd');
           if (teEl) teEl.addEventListener('change', (e) => { draftEnd = e.target.value || '10:00'; });
 
-          $('noteNotifySwitch').addEventListener('click', () => {
-            const curTxt = $('dayNoteInput') ? $('dayNoteInput').value : '';
-            draftNotify = !draftNotify;
-            if (draftNotify && draftMode === 'none') {
-              draftMode = 'morning';
-              draftStart = '08:00';
-            }
-            renderSheetBody(curTxt);
-          });
+          const notifyChip = $('noteNotifyToggleChip');
+          if (notifyChip) {
+            notifyChip.addEventListener('click', () => {
+              const curVal = $('dayNoteInput') ? $('dayNoteInput').value : '';
+              draftNotify = !draftNotify;
+              if (draftNotify && draftMode === 'none') {
+                draftMode = 'morning';
+                draftStart = '08:00';
+              }
+              renderSheetBody(curVal, true);
+            });
+          }
 
           $('dayNoteForm').addEventListener('submit', (e) => {
             e.preventDefault();
             const val = $('dayNoteInput').value.trim();
             if (!val) {
-              showToast('Введите текст заметки', 'error');
+              showToast('Введите текст', 'error');
               return;
             }
-            addDayNote(dateStr, val, {
+            const payload = {
               timeMode: draftMode,
-              timeStart: draftMode === 'none' ? '' : draftStart,
+              timeStart: draftMode === 'morning' || draftMode === 'range' ? draftStart : '',
               timeEnd: draftMode === 'range' ? draftEnd : '',
-              notify: draftNotify
-            });
+              notify: draftMode === 'allday' ? true : draftNotify
+            };
+            const res = editingNoteId
+              ? updateDayNote(dateStr, editingNoteId, val, payload)
+              : addDayNote(dateStr, val, payload);
+            if (!res.ok) {
+              showToast(res.error || 'Ошибка', 'error');
+              return;
+            }
+            const wasEdit = !!editingNoteId;
+            editingNoteId = null;
+            editingOrigText = '';
             draftMode = 'none';
             draftNotify = false;
             renderSheetBody('');
-            showToast('Заметка добавлена', 'success');
+            showToast(wasEdit ? 'Сохранено' : 'Добавлено', 'success');
           });
         }
 
@@ -5251,6 +6468,11 @@
         }
         document.documentElement.setAttribute('data-theme', effective);
         const isLight = effective !== 'dark';
+        const presetKey = state.ivt2612Unlocked && ACCENT_PRESETS[state.accentPreset] ? state.accentPreset : 'purple';
+        const palette = ACCENT_PRESETS[presetKey][isLight ? 'light' : 'dark'];
+        document.documentElement.style.setProperty('--accent', palette[0]);
+        document.documentElement.style.setProperty('--accent-soft', palette[1]);
+        document.documentElement.style.setProperty('--accent-ring', palette[2]);
         const metaTheme = $('metaThemeColor');
         if (metaTheme) metaTheme.setAttribute('content', isLight ? '#ffffff' : '#08080c');
         if (HAS_BRIDGE && window.AndroidBridge && typeof window.AndroidBridge.setSystemBarsTheme === 'function') {
@@ -5402,6 +6624,7 @@
               <svg class="pulse-ecg-svg" viewBox="0 0 280 34" preserveAspectRatio="none">
                 <line class="pulse-ecg-grid" x1="0" y1="17" x2="280" y2="17" stroke-dasharray="3 4" />
                 <line class="pulse-ecg-flat" x1="0" y1="17" x2="280" y2="17" />
+                ${state.autoCheckEnabled ? `
                 <path class="pulse-ecg-live" d="${ecgPath}" pathLength="1000" stroke-dasharray="280 1000" stroke-dashoffset="280">
                   <animate attributeName="stroke-dashoffset" from="280" to="-1000" dur="3.0s" repeatCount="indefinite" />
                 </path>
@@ -5409,6 +6632,7 @@
                   <animateMotion dur="3.0s" repeatCount="indefinite" path="${ecgPath}" calcMode="linear" keyTimes="0;0.78125;1" keyPoints="0;1;1" />
                   <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.76;0.82;1" dur="3.0s" repeatCount="indefinite" />
                 </circle>
+                ` : ''}
               </svg>
             </div>
           </div>
@@ -5440,7 +6664,8 @@
             </div>
           `;
         }
-        if (state.updateInfo && state.updateInfo.hasUpdate && state.dismissedUpdateVersion !== state.updateInfo.latestVersion) {
+       const isTestUpdate = !!(state.updateInfo && (state.updateInfo.isTestRepo || state.updateInfo.isFallback));
+        if (state.updateInfo && state.updateInfo.hasUpdate && !isTestUpdate && state.dismissedUpdateVersion !== state.updateInfo.latestVersion) {
           html += `
             <div class="state-banner tap anim-in" id="todayUpdateBanner" style="border-color:var(--accent-ring);align-items:center;">
               <div class="state-banner-icon">
@@ -5464,7 +6689,7 @@
                 <button type="button" id="dismissStarBtn" aria-label="Скрыть" style="border:none;background:transparent;color:var(--text-muted);font-size:16px;padding:2px 4px;cursor:pointer;">✕</button>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="pill-btn" data-star-url="${PRIMARY_REPO_URL}">⭐ daniilxfk62-ctrl</button>
+                <button type="button" class="pill-btn" data-star-url="${PRIMARY_REPO_URL}">⭐ Daniitl</button>
                 <button type="button" class="pill-btn" data-star-url="${FALLBACK_REPO_URL}">⭐ g1tm4estr0</button>
               </div>
             </div>
@@ -5473,23 +6698,13 @@
         const todayDateStr = getTodayDateStr();
         const todayNotes = getNotesForDate(todayDateStr);
         if (todayNotes.length) {
-          html += `
-            <div class="day-notes-box tap anim-in" id="todayNotesBox">
-              <div class="day-notes-head">
-                <span>Заметки на сегодня (${todayNotes.length})</span>
-                <span>Изменить</span>
-              </div>
-              ${todayNotes.map((n) => {
-                const tl = formatNoteTimeLabel(n);
-                return `
-                  <div class="day-note-item">
-                    <span class="day-note-dot"></span>
-                    <span>${tl ? `<strong class="tabular" style="font-size:11.5px;color:var(--accent);margin-right:5px;">${escapeHtml(tl)}</strong>` : ''}${escapeHtml(n.text)}</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
+          html += renderDayNotesBoxHtml(todayDateStr, todayNotes, {
+            id: 'todayNotesBox',
+            anim: true,
+            heading: `Заметки (${todayNotes.length})`,
+            actionLabel: 'Изменить',
+            titleLabel: 'Сегодня · ' + todayDateStr
+          });
         }
 
         html += `
@@ -5522,7 +6737,7 @@
             if (isChecked) {
               statusBadge = `<span class="badge accent"><span class="badge-dot"></span>Отмечен${cls.checkedAt ? ' · ' + escapeHtml(cls.checkedAt) : ''}</span>`;
             } else if (cls.waitingTeacher) {
-              statusBadge = `<span class="badge">Ждём препода</span>`;
+              statusBadge = `<span class="badge warn"><span class="badge-dot"></span>Препод не начал пару</span>`;
             } else if (isLive) {
               statusBadge = `<span class="badge ink"><span class="badge-dot"></span>Идёт сейчас</span>`;
             } else if (autoOn) {
@@ -5531,6 +6746,7 @@
               statusBadge = `<span class="badge">Вручную</span>`;
             }
 
+            const canCheckInNow = !!(cls.raspId && cls.weekId);
             let btnHtml = '';
             if (isChecking) {
               btnHtml = `<button class="check-btn primary" disabled><span class="spinner"></span>Отметка</button>`;
@@ -5541,8 +6757,10 @@
               </button>`;
             } else if (cls.isPast) {
               btnHtml = `<span class="badge" style="opacity:0.7;">Завершена</span>`;
-            } else {
+            } else if (canCheckInNow) {
               btnHtml = `<button class="check-btn primary" data-action="check-in" data-id="${escapeHtml(cls.id)}">Отметиться</button>`;
+            } else {
+              btnHtml = `<span class="badge ${(cls.waitingTeacher || isLive) ? 'warn' : ''}">Пара не началась</span>`;
             }
 
             const pastCls = cls.isPast ? 'is-past' : (isChecked ? 'is-done' : '');
@@ -5604,7 +6822,21 @@
         });
         const todayNotesBox = $('todayNotesBox');
         if (todayNotesBox) {
-          todayNotesBox.addEventListener('click', () => {
+          todayNotesBox.addEventListener('click', (e) => {
+            const expBtn = e.target.closest('[data-toggle-notes-expand]');
+            if (expBtn) {
+              e.stopPropagation();
+              const ds = expBtn.dataset.toggleNotesExpand;
+              expandedNoteDates[ds] = !expandedNoteDates[ds];
+              renderToday();
+              return;
+            }
+            const modBtn = e.target.closest('[data-open-notes-modal]');
+            if (modBtn) {
+              e.stopPropagation();
+              openDayNotesSheet(modBtn.dataset.openNotesModal, modBtn.dataset.notesTitle);
+              return;
+            }
             openDayNotesSheet(getTodayDateStr(), 'Сегодня · ' + getTodayDateStr());
           });
         }
@@ -5721,7 +6953,7 @@
         requestAnimationFrame(() => scrollToGlobalDay(dayIdx, true));
       }
 
-      function openSubjectHubSheet(subjectName, optionalTeacher, refDateStr, refStart, filterType) {
+      function openSubjectHubSheet(subjectName, optionalTeacher, refDateStr, refStart, filterType, showPast) {
         const subj = String(subjectName || '').trim();
         if (!subj) return;
         closeSheet();
@@ -5844,23 +7076,45 @@
              }).join('')}</div>`
           : '';
 
-        const upcomingDates = allOccurrences.filter((o) => !isDatePast(o.day.dateStr)).slice(0, 10);
-        const datesHtml = upcomingDates.length
-          ? `<div class="section-label" style="margin-top:4px;margin-bottom:8px;"><span>Ближайшие занятия</span><span class="tabular">${pluralPairs(allOccurrences.length)} всего</span></div>
-             <div class="diary-detail-list">${upcomingDates.map((o) => `
-               <div class="diary-detail-row tap" data-hub-day="${o.dayIdx}" style="padding:9px 12px;">
-                 <div style="min-width:0;">
-                   <div class="row-title tabular" style="font-size:13px;">${escapeHtml(o.day.weekday.slice(0, 2))}, ${escapeHtml(o.day.num)} ${escapeHtml(o.day.month)} · ${escapeHtml(o.lesson.start)}</div>
-                   <div class="row-sub">${escapeHtml(o.lesson.room || '')}</div>
-                 </div>
-                 <span class="type-pill type-${getTypeKey(o.lesson.type)}">${escapeHtml(o.lesson.type)}</span>
-               </div>
-             `).join('')}</div>`
+        const pastOccurrences = allOccurrences.filter((o) => isLessonPast(o.day.dateStr, o.lesson.start, o.lesson.end)).reverse();
+        const upcomingDates = allOccurrences.filter((o) => !isLessonPast(o.day.dateStr, o.lesson.start, o.lesson.end)).slice(0, 14);
+        const showingPast = !!showPast;
+        const visibleDates = showingPast ? pastOccurrences : upcomingDates;
+
+        const datesHeaderHtml = allOccurrences.length
+          ? `<div class="section-label" style="margin-top:4px;margin-bottom:8px;">
+              <span>${showingPast ? `Прошедшие пары (${pastOccurrences.length})` : `Ближайшие занятия (${upcomingDates.length})`}</span>
+              ${pastOccurrences.length ? `<button type="button" class="pill-btn" id="hubTogglePastBtn" style="height:26px;font-size:11.5px;padding:0 10px;">${showingPast ? 'Ближайшие' : `Прошедшие (${pastOccurrences.length})`}</button>` : `<span class="tabular">${pluralPairs(allOccurrences.length)} всего</span>`}
+            </div>`
           : '';
 
+        const datesHtml = datesHeaderHtml + (visibleDates.length
+          ? `<div class="diary-detail-list">${visibleDates.map((o) => `
+              <div class="diary-detail-row tap" data-hub-day="${o.dayIdx}" style="padding:9px 12px;${showingPast ? 'opacity:0.78;' : ''}">
+                <div style="min-width:0;">
+                  <div class="row-title tabular" style="font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span>${escapeHtml(o.day.weekday.slice(0, 2))}, ${escapeHtml(o.day.num)} ${escapeHtml(o.day.month)} · ${escapeHtml(o.lesson.start)}</span>
+                    ${o.day.isToday ? '<span class="badge accent" style="padding:1px 7px;font-size:10.5px;">Сегодня</span>' : ''}
+                  </div>
+                  <div class="row-sub">${escapeHtml(o.lesson.room || '')}</div>
+                </div>
+                <span class="type-pill type-${getTypeKey(o.lesson.type)}">${escapeHtml(o.lesson.type)}</span>
+              </div>
+            `).join('')}</div>`
+          : (allOccurrences.length ? `<div class="row-sub" style="margin-bottom:12px;">${showingPast ? 'Прошедших пар пока нет' : 'Предстоящих пар в семестре нет'}</div>` : ''));
+
+        const subjNote = getSubjectNote(subj);
         const body = $('subjectHubBody');
         body.innerHTML = `
-          <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.03em;line-height:1.2;margin-bottom:12px;">${escapeHtml(subj)}</h2>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <div style="min-width:0;flex:1;">
+              <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.03em;line-height:1.2;">${escapeHtml(subj)}</h2>
+              ${subjNote ? `<div style="margin-top:6px;">${renderSubjectNoteChipHtml(subj)}</div>` : ''}
+            </div>
+            <button type="button" class="note-add-btn ${subjNote ? 'has-notes' : ''}" id="hubSubjNoteBtn" aria-label="Краткая заметка к предмету" title="Краткая заметка к предмету" style="margin-top:2px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
           ${nextHtml}
           ${statsHtml}
           ${teachersHtml}
@@ -5881,7 +7135,23 @@
         if (openDiaryBtn && diaryMatch) {
           openDiaryBtn.addEventListener('click', () => {
             closeSubjectHub();
-            openDiaryAttendanceSheet(diaryMatch);
+            openDiarySubjectSheet(diaryMatch);
+          });
+        }
+
+        const togglePastBtn = $('hubTogglePastBtn');
+        if (togglePastBtn) {
+          togglePastBtn.addEventListener('click', () => {
+            openSubjectHubSheet(subj, optionalTeacher, refDateStr, refStart, filterType, !showingPast);
+          });
+        }
+
+        const hubNoteBtn = $('hubSubjNoteBtn');
+        if (hubNoteBtn) {
+          hubNoteBtn.addEventListener('click', () => {
+            openSubjectNoteSheet(subj, () => {
+              openSubjectHubSheet(subj, optionalTeacher, refDateStr, refStart, filterType, showingPast);
+            });
           });
         }
 
@@ -5965,6 +7235,14 @@
                 <div class="row-sub">${escapeHtml(resolveFullTeacherName(cls.teacher))}</div>
               </div>
             </div>
+            ${cls.waitingTeacher && !isChecked ? `
+            <div class="settings-row">
+              <div>
+                <div class="row-title">Статус занятия</div>
+                <div class="row-sub">Преподаватель ещё не начал пару в ЛК</div>
+              </div>
+              <span class="badge warn">Ожидание</span>
+            </div>` : ''}
             ${nextRowHtml}
             <div class="settings-row">
               <div>
@@ -5978,9 +7256,13 @@
           <div style="display:flex;flex-direction:column;gap:8px;">
             ${isChecked
               ? `<button class="full-btn secondary" id="sheetDoneBtn">Отмечен${cls.checkedAt ? ' в ' + escapeHtml(cls.checkedAt) : ''}</button>`
-              : (cls.isPast ? '' : `<button class="full-btn" id="sheetCheckBtn">Отметиться сейчас</button>`)
+              : (cls.isPast
+                  ? ''
+                  : ((cls.raspId && cls.weekId)
+                      ? `<button class="full-btn" id="sheetCheckBtn">Отметиться</button>`
+                      : `<button class="full-btn secondary" disabled>Пара не началась</button>`))
             }
-            <button class="full-btn secondary" id="sheetOpenHubBtn">Подробнее о предмете</button>
+            <button class="full-btn secondary" id="sheetOpenHubBtn">О предмете</button>
           </div>
         `);
 
@@ -6136,8 +7418,11 @@
                   ? `<div class="mini-teacher">${escapeHtml(l.teacher)}</div>`
                   : '';
 
-                const rightBadges = (gradeBadgeHtml || absBadgeHtml || l.checked)
-                  ? `<div class="mini-right">${absBadgeHtml}${gradeBadgeHtml}${l.checked ? '<span class="badge accent">✓</span>' : ''}</div>`
+                const waitBadgeHtml = (!l.checked && l.waitingTeacher)
+                  ? '<span class="badge warn" title="Преподаватель ещё не начал пару">Не начата</span>'
+                  : '';
+                const rightBadges = (gradeBadgeHtml || absBadgeHtml || waitBadgeHtml || l.checked)
+                  ? `<div class="mini-right">${absBadgeHtml}${waitBadgeHtml}${gradeBadgeHtml}${l.checked ? '<span class="badge accent">✓</span>' : ''}</div>`
                   : '';
 
                 return `
@@ -6191,23 +7476,11 @@
 
           const dayNotes = getNotesForDate(day.dateStr);
           const dayNotesTitle = `${day.weekday}, ${day.num} ${day.month}`;
-          const notesBlockHtml = dayNotes.length
-            ? `<div class="day-notes-box tap" data-open-notes="${escapeHtml(day.dateStr)}" data-notes-title="${escapeHtml(dayNotesTitle)}">
-                <div class="day-notes-head">
-                  <span>Заметки (${dayNotes.length})</span>
-                  <span>+ Добавить</span>
-                </div>
-                ${dayNotes.map((n) => {
-                  const tl = formatNoteTimeLabel(n);
-                  return `
-                    <div class="day-note-item">
-                      <span class="day-note-dot"></span>
-                      <span>${tl ? `<strong class="tabular" style="font-size:11.5px;color:var(--accent);margin-right:5px;">${escapeHtml(tl)}</strong>` : ''}${escapeHtml(n.text)}</span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>`
-            : '';
+          const notesBlockHtml = renderDayNotesBoxHtml(day.dateStr, dayNotes, {
+            heading: `Заметки (${dayNotes.length})`,
+            actionLabel: '+',
+            titleLabel: dayNotesTitle
+          });
 
           return `
             <article class="day-slide" data-global-idx="${idx}">
@@ -6244,6 +7517,22 @@
             const gIdx = slide ? Number(slide.dataset.globalIdx) : state.activeGlobalDayIdx;
             const dayObj = flatDays[gIdx];
             if (l) openScheduleLessonSheet(l.subject, l.type, `${l.start}–${l.end}`, l.room, l.teacher, dayObj ? dayObj.dateStr : '', l.start);
+          });
+        });
+
+        feed.querySelectorAll('[data-toggle-notes-expand]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const ds = btn.dataset.toggleNotesExpand;
+            expandedNoteDates[ds] = !expandedNoteDates[ds];
+            renderSchedule();
+          });
+        });
+
+        feed.querySelectorAll('[data-open-notes-modal]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDayNotesSheet(btn.dataset.openNotesModal, btn.dataset.notesTitle);
           });
         });
 
@@ -6299,8 +7588,8 @@
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <button class="full-btn accent" id="sheetOpenSubjectHub">Всё о предмете</button>
-            <button class="full-btn secondary" id="sheetOpenAllRules">Все правила по предметам</button>
+            <button class="full-btn accent" id="sheetOpenSubjectHub">О предмете</button>
+            <button class="full-btn secondary" id="sheetOpenAllRules">Правила</button>
           </div>
         `);
 
@@ -6720,9 +8009,12 @@
         let html = '';
 
         if (state.msgSubTab === 'personal') {
-          const list = state.messages.filter((m) =>
-            !q || (m.sender || '').toLowerCase().includes(q) || (m.thread || []).some((t) => (t.text || '').toLowerCase().includes(q))
-          );
+          const list = state.messages
+            .filter((m) =>
+              !q || (m.sender || '').toLowerCase().includes(q) || (m.thread || []).some((t) => (t.text || '').toLowerCase().includes(q))
+            )
+            .slice()
+            .sort((a, b) => (Number(b.lastTs) || 0) - (Number(a.lastTs) || 0));
 
           if (!list.length) {
             html = `<div class="empty-day anim-in">
@@ -6740,7 +8032,8 @@
               const hasAtt = last && Array.isArray(last.attachments) && last.attachments.length > 0;
               const subjPref = last && last.subject && last.subject !== last.text ? `${last.subject} · ` : '';
               const cleanRole = /(сотрудник|преподавател)/i.test(m.role || '') ? '' : (m.role || '');
-              const previewText = last ? `${hasAtt ? '📎 ' : ''}${subjPref}${last.text || ''}` : cleanRole;
+              const mePref = last && last.from === 'me' ? 'Вы: ' : '';
+              const previewText = last ? `${mePref}${hasAtt ? '📎 ' : ''}${subjPref}${last.text || ''}` : cleanRole;
               const listStamp = formatMessageStamp(last && last.date, (last && last.time) || m.time, true);
 
               if (state.groupMessagesByDate) {
@@ -6939,7 +8232,7 @@
           openSheet(`
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;">
               <div class="sheet-title" style="margin-bottom:0;">Новое сообщение</div>
-              <button type="button" class="pill-btn" id="refreshTeachersBtn" style="height:28px;font-size:11.5px;">Обновить список</button>
+              <button type="button" class="pill-btn" id="refreshTeachersBtn" style="height:28px;font-size:11.5px;">Обновить</button>
             </div>
             <div class="sheet-sub" style="margin-bottom:12px;">Преподавателям текущего семестра из расписания</div>
 
@@ -6967,7 +8260,7 @@
                 <button type="button" class="full-btn secondary" id="composeAttachBtn" style="flex:0 0 48px;padding:0;" aria-label="Прикрепить файл" title="Прикрепить файл (до 5 МБ)">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                 </button>
-                <button type="submit" class="full-btn accent" style="flex:1;">Отправить сообщение</button>
+                <button type="submit" class="full-btn accent" style="flex:1;">Отправить</button>
               </div>
             </form>
           `);
@@ -7216,8 +8509,9 @@
           const displayText = pendingFile
             ? (val ? `${val}\n📎 ${pendingFile.name}` : `📎 ${pendingFile.name}`)
             : val;
-          msg.thread.push({ from: 'me', text: displayText, time: t, date: dFull });
+          msg.thread.push({ from: 'me', text: displayText, time: t, date: dFull, ts: now.getTime() });
           msg.time = t;
+          msg.lastTs = now.getTime();
           try {
             if (pendingFile && window.AndroidBridge.sendMessageWithFile) {
               window.AndroidBridge.sendMessageWithFile(msg.id, val, pendingFile.name, pendingFile.base64);
@@ -7576,8 +8870,611 @@
         $('diaryGradesOpenHubBtn').addEventListener('click', () => openSubjectHubSheet(d.subject));
       }
 
+      function syncDeadlinesFromBridge() {
+        if (!HAS_BRIDGE) return;
+        const raw = bridgeRead('getDeadlines', '');
+        const fromDisk = safeParse(raw, null);
+        if (Array.isArray(fromDisk) && fromDisk.length > 0) {
+          state.deadlines = fromDisk;
+          saveState();
+        } else if (Array.isArray(state.deadlines) && state.deadlines.length > 0) {
+          try {
+            if (window.AndroidBridge.saveDeadlines) {
+              window.AndroidBridge.saveDeadlines(JSON.stringify(state.deadlines));
+            }
+          } catch (e) {}
+        }
+      }
+
+      function persistDeadlines() {
+        saveState();
+        if (HAS_BRIDGE && window.AndroidBridge.saveDeadlines) {
+          try { window.AndroidBridge.saveDeadlines(JSON.stringify(state.deadlines || [])); } catch (e) {}
+        }
+      }
+
+      function getDeadlineStageInfo(dueDateStr) {
+        const now = new Date();
+        const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+        const parts = String(dueDateStr || '').split('-');
+        let daysLeft = 14;
+        if (parts.length === 3) {
+          const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 0, 0, 0, 0);
+          if (!Number.isNaN(d.getTime())) {
+            daysLeft = Math.round((d.getTime() - todayMid) / 86400000);
+          }
+        }
+        if (daysLeft < 0) {
+          return { stage: 'ember', daysLeft, label: `Просрочен · ${Math.abs(daysLeft)} дн.`, badgeCls: 'danger', pct: 100 };
+        }
+        if (daysLeft === 0) {
+          return { stage: 'ultra', daysLeft, label: 'Сегодня!', badgeCls: 'accent', pct: 12 };
+        }
+        if (daysLeft === 1) {
+          return { stage: 'burning', daysLeft, label: 'Завтра · 1 дн.', badgeCls: 'danger', pct: 24 };
+        }
+        if (daysLeft <= 7) {
+          return { stage: 'melting', daysLeft, label: `${daysLeft} дн.`, badgeCls: 'warn', pct: Math.min(72, Math.max(30, Math.round((daysLeft / 10) * 100))) };
+        }
+        return { stage: 'calm', daysLeft, label: `${daysLeft} дн.`, badgeCls: '', pct: Math.min(100, Math.max(76, Math.round((Math.min(daysLeft, 21) / 21) * 100))) };
+      }
+
+      function formatIsoDueShort(dueDateStr) {
+        const p = String(dueDateStr || '').split('-');
+        if (p.length !== 3) return dueDateStr || '';
+        const dd = parseInt(p[2], 10);
+        const mm = parseInt(p[1], 10);
+        return `${dd} ${MONTHS_GEN[mm - 1] || p[1]}`;
+      }
+
+      function sortDeadlinesList(items) {
+        return items.slice().sort((a, b) => {
+          const sa = getDeadlineStageInfo(a.dueDate);
+          const sb = getDeadlineStageInfo(b.dueDate);
+          if (sa.daysLeft !== sb.daysLeft) return sa.daysLeft - sb.daysLeft;
+          const aSubj = a.subject ? 1 : 0;
+          const bSubj = b.subject ? 1 : 0;
+          if (aSubj !== bSubj) return bSubj - aSubj;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+      }
+
+      function renderUltraFlamesSvg() {
+        return `<div class="dl-ultra-flames" aria-hidden="true">
+          <svg viewBox="0 0 360 80" preserveAspectRatio="none">
+            <path class="dl-flame-layer-2" d="M0,80 L0,48 Q24,18 48,44 Q72,8 96,42 Q126,12 152,46 Q180,4 210,44 Q240,14 268,46 Q296,10 324,42 Q344,22 360,44 L360,80 Z" />
+            <path class="dl-flame-layer-1" d="M0,80 L0,56 Q18,26 42,54 Q66,14 90,52 Q118,20 144,54 Q174,10 202,52 Q232,18 260,54 Q288,16 318,52 Q340,28 360,52 L360,80 Z" />
+          </svg>
+        </div>`;
+      }
+
+      function applyUltraFlameColor() {
+        if (state.ivt2612Unlocked && state.ultraFlameColor) {
+          document.documentElement.style.setProperty('--dl-ultra-color', state.ultraFlameColor);
+        } else {
+          document.documentElement.style.removeProperty('--dl-ultra-color');
+        }
+      }
+
+      function openFlameColorPickerSheet() {
+        const swatches = [
+          { name: 'Цвет профиля', val: '' },
+          { name: 'Кибер-синий', val: '#2563eb' },
+          { name: 'Изумрудный', val: '#10b981' },
+          { name: 'Малиновый', val: '#ec4899' },
+          { name: 'Золотой', val: '#f59e0b' },
+          { name: 'Плазма', val: '#ef4444' },
+          { name: 'Циан', val: '#06b6d4' }
+        ];
+        const cur = state.ultraFlameColor || '';
+        openSheet(`
+          <div class="sheet-title">Цвет ультра-огня 🔥</div>
+          <div class="sheet-sub">Бонус ИВТ-2612 — выберите цвет пламени для дедлайнов на сегодня</div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;justify-content:center;">
+            ${swatches.map((s) => `
+              <button type="button" class="flame-swatch ${cur === s.val ? 'active' : ''}" data-flame-swatch="${escapeHtml(s.val)}" title="${escapeHtml(s.name)}" style="background:${s.val || 'var(--accent)'};"></button>
+            `).join('')}
+          </div>
+          <div class="field">
+            <label for="customFlameColor">Свой цвет</label>
+            <input type="color" id="customFlameColor" value="${cur || '#7c3aed'}" style="height:44px;padding:4px 8px;" />
+          </div>
+          <button type="button" class="full-btn accent" id="closeFlamePickerBtn">Готово</button>
+        `);
+
+        $('sheetContent').querySelectorAll('[data-flame-swatch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.ultraFlameColor = btn.dataset.flameSwatch;
+            applyUltraFlameColor();
+            saveState();
+            renderDiary();
+            openFlameColorPickerSheet();
+          });
+        });
+
+        $('customFlameColor').addEventListener('input', (e) => {
+          state.ultraFlameColor = e.target.value;
+          applyUltraFlameColor();
+          saveState();
+          renderDiary();
+        });
+
+        $('closeFlamePickerBtn').addEventListener('click', closeSheet);
+      }
+
+      function openDeadlineEditorSheet(editId) {
+        const existing = editId ? (state.deadlines || []).find((x) => x.id === editId) : null;
+        const subjectsSet = new Set();
+        (SUBJECT_CATALOG || []).forEach((s) => { if (s && s.name) subjectsSet.add(s.name); });
+        (state.diary || []).forEach((d) => { if (d && d.subject) subjectsSet.add(d.subject); });
+        const subjects = Array.from(subjectsSet).sort((a, b) => a.localeCompare(b, 'ru'));
+
+        const defDate = (() => {
+          const d = new Date(Date.now() + 3 * 86400000);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        })();
+
+        let draftTasks = existing && Array.isArray(existing.tasks)
+          ? existing.tasks.map((t) => Object.assign({}, t))
+          : [];
+        let selSubject = existing ? (existing.subject || '') : '';
+        let selType = existing ? (existing.lessonType || '') : '';
+
+        openSheet(`
+          <div class="sheet-title">${existing ? 'Редактировать дедлайн' : 'Новый дедлайн'}</div>
+          <div class="sheet-sub">При смене срочности придёт уведомление</div>
+          <form id="dlForm">
+            <div class="field">
+              <label for="dlTitleInput">Тема *</label>
+              <input id="dlTitleInput" type="text" required placeholder="Например: Сдать ЛР №4" value="${escapeHtml(existing ? existing.title : '')}" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="dlDetailsInput">Описание задачи</label>
+              <textarea id="dlDetailsInput" placeholder="Что именно нужно сделать...">${escapeHtml(existing ? (existing.details || '') : '')}</textarea>
+            </div>
+            <div class="field">
+              <label for="dlDueInput">Дата сдачи *</label>
+              <input id="dlDueInput" type="date" required value="${escapeHtml(existing ? existing.dueDate : defDate)}" />
+            </div>
+            <div class="field">
+              <label for="dlSubjSelect">Предмет (необязательно)</label>
+              <select id="dlSubjSelect">
+                <option value="">Без предмета</option>
+                ${subjects.map((s) => `<option value="${escapeHtml(s)}" ${s === selSubject ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" id="dlTypeField" style="display:${selSubject ? 'block' : 'none'};">
+              <label>Тип пары</label>
+              <div class="chip-group" style="margin-top:0;">
+                ${['', 'Лекция', 'Практика', 'Лаба'].map((tp) =>
+                  `<button type="button" class="toggle-chip ${selType === tp ? 'active' : ''}" data-dl-type="${escapeHtml(tp)}">${tp || 'Любой'}</button>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="field">
+              <label>Чек-лист подзадач</label>
+              <div id="dlDraftTasks" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+              <div style="display:flex;gap:6px;">
+                <input id="dlNewTaskInput" type="text" placeholder="Добавить пункт..." autocomplete="off" style="height:38px;" />
+                <button type="button" class="pill-btn" id="dlAddTaskBtn" style="height:38px;padding:0 14px;flex-shrink:0;">+</button>
+              </div>
+            </div>
+            <button type="submit" class="full-btn accent" style="margin-top:6px;">${existing ? 'Сохранить изменения' : 'Создать дедлайн'}</button>
+          </form>
+        `, { tall: true });
+
+        function renderDraftTasks() {
+          const box = $('dlDraftTasks');
+          if (!box) return;
+          box.innerHTML = draftTasks.map((t, i) => `
+            <div class="note-sheet-row" style="padding:8px 10px;">
+              <span style="font-size:13px;flex:1;min-width:0;word-break:break-word;">${escapeHtml(t.text)}</span>
+              <button type="button" class="note-del-btn" data-rm-draft-task="${i}" style="width:24px;height:24px;font-size:11px;">✕</button>
+            </div>
+          `).join('');
+          box.querySelectorAll('[data-rm-draft-task]').forEach((b) => {
+            b.addEventListener('click', () => {
+              draftTasks.splice(Number(b.dataset.rmDraftTask), 1);
+              renderDraftTasks();
+            });
+          });
+        }
+        renderDraftTasks();
+
+        $('dlSubjSelect').addEventListener('change', (e) => {
+          selSubject = e.target.value;
+          $('dlTypeField').style.display = selSubject ? 'block' : 'none';
+          if (!selSubject) selType = '';
+        });
+
+        $('sheetContent').querySelectorAll('[data-dl-type]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selType = btn.dataset.dlType;
+            $('sheetContent').querySelectorAll('[data-dl-type]').forEach((b) => {
+              b.classList.toggle('active', b.dataset.dlType === selType);
+            });
+          });
+        });
+
+        $('dlAddTaskBtn').addEventListener('click', () => {
+          const inp = $('dlNewTaskInput');
+          const txt = inp ? inp.value.trim() : '';
+          if (!txt) return;
+          draftTasks.push({ id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), text: txt, done: false });
+          inp.value = '';
+          renderDraftTasks();
+        });
+
+        $('dlForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = $('dlTitleInput').value.trim();
+          const details = $('dlDetailsInput').value.trim();
+          const dueDate = $('dlDueInput').value;
+          if (!title || !dueDate) return;
+
+          if (!Array.isArray(state.deadlines)) state.deadlines = [];
+          if (existing) {
+            existing.title = title;
+            existing.details = details;
+            existing.dueDate = dueDate;
+            existing.subject = selSubject;
+            existing.lessonType = selSubject ? selType : '';
+            existing.tasks = draftTasks;
+          } else {
+            state.deadlines.push({
+              id: 'dl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              title,
+              details,
+              dueDate,
+              subject: selSubject,
+              lessonType: selSubject ? selType : '',
+              tasks: draftTasks,
+              done: false,
+              doneAt: 0,
+              createdAt: Date.now()
+            });
+          }
+          persistDeadlines();
+          renderDiary();
+          closeSheet();
+          showToast(existing ? 'Дедлайн обновлён' : 'Дедлайн создан', 'success');
+        });
+      }
+
+      function openDeadlineDetailSheet(dlId) {
+        const dl = (state.deadlines || []).find((x) => x.id === dlId);
+        if (!dl) return;
+        const info = getDeadlineStageInfo(dl.dueDate);
+        const tasks = Array.isArray(dl.tasks) ? dl.tasks : [];
+        const doneTasks = tasks.filter((t) => t.done).length;
+
+        const tasksHtml = tasks.length
+          ? `<div class="section-label" style="margin-top:4px;"><span>Чек-лист</span><span class="tabular">${doneTasks} из ${tasks.length}</span></div>
+             <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;">
+               ${tasks.map((t, idx) => `
+                 <div class="dl-check-row ${t.done ? 'is-done' : ''}" data-toggle-dl-task="${idx}">
+                   <span class="dl-check-box">${t.done ? '✓' : ''}</span>
+                   <span class="dl-check-text" style="font-size:13.5px;flex:1;">${escapeHtml(t.text)}</span>
+                 </div>
+               `).join('')}
+             </div>`
+          : '';
+
+        const holdBtnHtml = dl.done
+          ? `<button type="button" class="full-btn secondary" id="reopenDeadlineBtn">Вернуть в активные</button>`
+          : `<button type="button" class="hold-btn" id="holdCompleteBtn">
+               <span class="hold-btn-fill" id="holdCompleteFill"></span>
+               <span class="hold-btn-label" id="holdCompleteLabel">Удерживайте, чтобы закрыть дедлайн</span>
+             </button>`;
+
+        openSheet(`
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;">
+            <div class="sheet-title" style="margin-bottom:0;">${escapeHtml(dl.title)}</div>
+            <span class="badge ${dl.done ? 'success' : info.badgeCls} tabular">${dl.done ? 'Выполнен ✓' : escapeHtml(info.label)}</span>
+          </div>
+          <div class="dl-meta-row" style="margin-bottom:12px;">
+            <span class="badge tabular">До ${escapeHtml(formatIsoDueShort(dl.dueDate))}</span>
+            ${dl.subject ? `<span class="badge accent">${escapeHtml(dl.subject)}</span>` : ''}
+            ${dl.lessonType ? `<span class="type-pill type-${getTypeKey(dl.lessonType)}">${escapeHtml(dl.lessonType)}</span>` : ''}
+          </div>
+          ${dl.details ? `<div style="padding:12px 14px;border-radius:15px;background:var(--surface);border:1px solid var(--border);font-size:13.5px;line-height:1.45;white-space:pre-wrap;margin-bottom:14px;">${escapeHtml(dl.details)}</div>` : ''}
+          ${tasksHtml}
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${holdBtnHtml}
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="full-btn secondary" id="editDeadlineBtn" style="flex:1;height:40px;font-size:13px;">Изменить</button>
+              <button type="button" class="full-btn danger" id="deleteDeadlineBtn" style="flex:1;height:40px;font-size:13px;">Удалить</button>
+            </div>
+          </div>
+        `);
+
+        $('sheetContent').querySelectorAll('[data-toggle-dl-task]').forEach((row) => {
+          row.addEventListener('click', () => {
+            const idx = Number(row.dataset.toggleDlTask);
+            if (!dl.tasks || !dl.tasks[idx]) return;
+            dl.tasks[idx].done = !dl.tasks[idx].done;
+            persistDeadlines();
+            renderDiary();
+            openDeadlineDetailSheet(dlId);
+          });
+        });
+
+        const holdBtn = $('holdCompleteBtn');
+        if (holdBtn) {
+          const fillEl = $('holdCompleteFill');
+          const labelEl = $('holdCompleteLabel');
+          let rafId = 0;
+          let startTs = 0;
+          let finished = false;
+          const HOLD_MS = 850;
+
+          function cancelHold() {
+            if (finished) return;
+            cancelAnimationFrame(rafId);
+            holdBtn.classList.remove('holding');
+            if (fillEl) fillEl.style.width = '0%';
+            if (labelEl) labelEl.textContent = 'Удерживайте, чтобы закрыть дедлайн';
+          }
+
+          function stepHold(ts) {
+            if (!startTs) startTs = ts;
+            const pct = Math.min(100, ((ts - startTs) / HOLD_MS) * 100);
+            if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+            if (pct >= 100) {
+              finished = true;
+              holdBtn.classList.remove('holding');
+              holdBtn.classList.add('completed');
+              if (labelEl) labelEl.textContent = 'Дедлайн закрыт ✓';
+              dl.done = true;
+              dl.doneAt = Date.now();
+              if (Array.isArray(dl.tasks)) dl.tasks.forEach((t) => { t.done = true; });
+              persistDeadlines();
+              renderDiary();
+              setTimeout(() => {
+                closeSheet();
+                showToast('Дедлайн закрыт — не выгорит!', 'success');
+              }, 420);
+              return;
+            }
+            rafId = requestAnimationFrame(stepHold);
+          }
+
+          holdBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (finished) return;
+            startTs = 0;
+            holdBtn.classList.add('holding');
+            if (labelEl) labelEl.textContent = 'Удерживайте...';
+            rafId = requestAnimationFrame(stepHold);
+          });
+          holdBtn.addEventListener('pointerup', cancelHold);
+          holdBtn.addEventListener('pointerleave', cancelHold);
+          holdBtn.addEventListener('pointercancel', cancelHold);
+        }
+
+        const reopenBtn = $('reopenDeadlineBtn');
+        if (reopenBtn) {
+          reopenBtn.addEventListener('click', () => {
+            dl.done = false;
+            dl.doneAt = 0;
+            persistDeadlines();
+            renderDiary();
+            closeSheet();
+            showToast('Дедлайн возвращён в активные');
+          });
+        }
+
+        $('editDeadlineBtn').addEventListener('click', () => openDeadlineEditorSheet(dlId));
+        $('deleteDeadlineBtn').addEventListener('click', () => {
+          state.deadlines = (state.deadlines || []).filter((x) => x.id !== dlId);
+          persistDeadlines();
+          renderDiary();
+          closeSheet();
+          showToast('Дедлайн удалён');
+        });
+      }
+
+      function openDiarySubjectSheet(d) {
+        const stats = getEffectiveSubjectAttendance(d);
+        const countExcused = !!state.countExcusedAsAttended;
+        const missed = stats.missedSessions.slice().reverse();
+        const controls = getSubjectControls(d);
+        const entries = getSubjectGradeEntries(d).slice().reverse();
+        const subjNote = getSubjectNote(d.subject);
+
+        const controlsHtml = controls.length
+          ? `<div class="section-label" style="margin-top:2px;"><span>Аттестация и контроль</span></div>
+             <div class="diary-detail-list">${controls.map((c) => {
+               const val = String(c.value || '').trim();
+               const dowText = c.dowFull || c.dow || '';
+               const dateInfo = c.date ? (dowText ? `${c.date} · ${dowText}` : c.date) : '';
+               const isPass = c.passed === 'true' || c.passed === true;
+               const isFail = c.passed === 'false' || c.passed === false;
+               let rightHtml = '<span class="badge">Не выставлено</span>';
+               let subText = dateInfo || 'Ожидается выставление';
+               if (val) {
+                 if (c.type === 'Аттестация' || c.type === 'Зачёт') {
+                   const mark = isPass ? '✓' : (isFail ? '✕' : val);
+                   const cls = isPass ? 'ok' : (isFail ? 'fail' : 'accent');
+                   rightHtml = `<span class="ctrl-pill ${cls}">${escapeHtml(mark)}</span>`;
+                   subText = dateInfo ? `${val} · ${dateInfo}` : val;
+                 } else {
+                   const cls = isFail ? 'fail' : (val === '5' ? 'accent' : 'ok');
+                   rightHtml = `<span class="ctrl-pill ${cls}">${escapeHtml(val)}</span>`;
+                   subText = dateInfo || 'Итоговая оценка';
+                 }
+               }
+               return `<div class="diary-detail-row"><div style="min-width:0;"><div class="row-title">${escapeHtml(c.label || c.type)}</div><div class="row-sub tabular">${escapeHtml(subText)}</div></div>${rightHtml}</div>`;
+             }).join('')}</div>`
+          : '';
+
+        const gradesHtml = entries.length
+          ? `<div class="section-label"><span>Оценки за занятия (${entries.length})</span></div>
+             <div class="diary-detail-list">${entries.map((e) => {
+               const dowText = e.dowFull || e.dow || '';
+               const datePart = e.date ? (dowText ? `${e.date} · ${dowText}` : e.date) : 'Дата не указана';
+               return `<div class="diary-detail-row"><div style="min-width:0;"><div class="row-title tabular">${escapeHtml(datePart)}</div><div class="row-sub">${escapeHtml(e.label || 'Занятие')}</div></div><span class="grade-pill ${getGradePillClass(e)}">${escapeHtml(e.value || e.display)}</span></div>`;
+             }).join('')}</div>`
+          : '';
+
+        const missedHtml = missed.length
+          ? `<div class="section-label"><span>Пропуски (${missed.length})</span></div>
+             <div class="diary-detail-list">${missed.map((s) => {
+               const meta = getAbsenceMeta(s.status, s.value);
+               const isCounted = countExcused && (s.status === 'sick' || s.status === 'excused');
+               const dowText = s.dowFull || s.dow || '';
+               const dateLabel = dowText ? `${s.date} · ${dowText}` : (s.date || 'Дата не указана');
+               const lessonTypes = findLessonTypesForDiarySession(s.dateIso, s.date, d.subject);
+               const typesHtml = lessonTypes.length
+                 ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${lessonTypes.map((t) => `<span class="type-pill type-${getTypeKey(t)}">${escapeHtml(t)}</span>`).join('')}</div>`
+                 : '';
+               return `<div class="diary-detail-row"><div style="min-width:0;"><div class="row-title tabular">${escapeHtml(dateLabel)}</div><div class="row-sub">${escapeHtml(meta.label)}${isCounted ? ' · засчитано' : ''}</div>${typesHtml}</div><span class="badge ${isCounted ? 'success' : meta.badgeClass}">${escapeHtml(meta.code)}</span></div>`;
+             }).join('')}</div>`
+          : '';
+
+        openSheet(`
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px;">
+            <div style="min-width:0;flex:1;">
+              <div class="sheet-title" style="margin-bottom:0;">${escapeHtml(d.subject)}</div>
+              ${subjNote ? `<div style="margin-top:5px;">${renderSubjectNoteChipHtml(d.subject)}</div>` : ''}
+            </div>
+            <button type="button" class="note-add-btn ${subjNote ? 'has-notes' : ''}" id="diarySubjNoteBtn" aria-label="Краткая заметка" title="Краткая заметка">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+          <div class="sheet-sub tabular">Посещаемость: ${stats.pct}% (${stats.attended} из ${stats.total} пар)${d.credit && d.credit !== 'Контроль' ? ' · ' + escapeHtml(d.credit) : ''}</div>
+          <div class="diary-kpi-chips">
+            <span class="badge success tabular">Был: ${stats.presentCount}</span>
+            <span class="badge danger tabular">Н: ${stats.absentCount}</span>
+            <span class="badge warn tabular">Б: ${stats.sickCount}</span>
+            <span class="badge accent tabular">У: ${stats.excusedCount}</span>
+          </div>
+          ${controlsHtml}
+          ${gradesHtml}
+          ${missedHtml}
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button class="full-btn secondary" id="closeDiarySubjBtn" style="flex:1;">Закрыть</button>
+            <button class="full-btn accent" id="diarySubjOpenHubBtn" style="flex:1.2;">О предмете</button>
+          </div>
+        `, { tall: true });
+
+        $('diarySubjNoteBtn').addEventListener('click', () => openSubjectNoteSheet(d.subject, () => openDiarySubjectSheet(d)));
+        $('closeDiarySubjBtn').addEventListener('click', closeSheet);
+        $('diarySubjOpenHubBtn').addEventListener('click', () => openSubjectHubSheet(d.subject));
+      }
+
       function renderDiary() {
+        applyUltraFlameColor();
         const container = $('diaryContent');
+        const isPerf = state.diarySubTab !== 'deadlines';
+
+        const dPerfBtn = $('segDiaryPerfBtn');
+        const dDlBtn = $('segDiaryDeadlinesBtn');
+        const addFab = $('addDeadlineFab');
+        if (dPerfBtn) dPerfBtn.classList.toggle('active', isPerf);
+        if (dDlBtn) dDlBtn.classList.toggle('active', !isPerf);
+        if (addFab) addFab.style.display = isPerf ? 'none' : 'inline-flex';
+        updateSegmentPill('diarySegIndicator', isPerf ? 0 : 1);
+
+        if (!isPerf) {
+          const allDl = Array.isArray(state.deadlines) ? state.deadlines : [];
+          const activeDl = sortDeadlinesList(allDl.filter((x) => !x.done));
+          const doneDl = allDl.filter((x) => x.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+
+          let html = `
+            <div class="section-label">
+              <span>Активные дедлайны (${activeDl.length})</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${state.ivt2612Unlocked ? '<button type="button" class="pill-btn" id="openFlameColorBtn" style="height:26px;font-size:11px;padding:0 10px;">🔥 Цвет</button>' : ''}
+                ${doneDl.length ? `<button type="button" class="pill-btn" id="toggleDoneDlBtn" style="height:26px;font-size:11px;padding:0 10px;">${state.showDoneDeadlines ? 'Скрыть готовые' : `Выполненные (${doneDl.length})`}</button>` : ''}
+              </div>
+            </div>
+          `;
+
+          if (!activeDl.length) {
+            html += `
+              <div class="empty-day anim-in" style="margin-top:20px;">
+                <div class="empty-icon" style="background:var(--accent-soft);border-color:var(--accent-ring);color:var(--accent);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <strong>Активных дедлайнов нет</strong>
+                <span style="margin-bottom:10px;">Добавьте задачу с датой сдачи и чек-листом — карточка начнёт разгораться по мере приближения срока.</span>
+                <button type="button" class="pill-btn primary" id="emptyAddDlBtn">+ Добавить дедлайн</button>
+              </div>
+            `;
+          } else {
+            html += '<div class="dl-list">';
+            activeDl.forEach((dl, idx) => {
+              const info = getDeadlineStageInfo(dl.dueDate);
+              const tasks = Array.isArray(dl.tasks) ? dl.tasks : [];
+              const doneCnt = tasks.filter((t) => t.done).length;
+              const flames = info.stage === 'ultra' ? renderUltraFlamesSvg() : '';
+              html += `
+                <article class="dl-card tap anim-in dl-stage-${info.stage}" style="--d:${Math.min(idx * 35, 200)}ms" data-open-dl="${escapeHtml(dl.id)}">
+                  ${flames}
+                  <div class="dl-card-inner">
+                    <div class="dl-top">
+                      <div class="dl-title">${escapeHtml(dl.title)}</div>
+                      <span class="badge ${info.badgeCls} tabular">${escapeHtml(info.label)}</span>
+                    </div>
+                    ${dl.details ? `<div class="dl-desc-preview">${escapeHtml(dl.details)}</div>` : ''}
+                    <div class="dl-meta-row">
+                      <span class="badge tabular">${escapeHtml(formatIsoDueShort(dl.dueDate))}</span>
+                      ${dl.subject ? `<span class="badge accent">${escapeHtml(dl.subject)}</span>` : ''}
+                      ${dl.lessonType ? `<span class="type-pill type-${getTypeKey(dl.lessonType)}">${escapeHtml(dl.lessonType)}</span>` : ''}
+                      ${tasks.length ? `<span class="badge tabular">✓ ${doneCnt}/${tasks.length}</span>` : ''}
+                    </div>
+                    <div class="dl-burn-track">
+                      <div class="dl-burn-fill dl-burn-${info.stage}" style="width:${info.pct}%"></div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            });
+            html += '</div>';
+          }
+
+          if (state.showDoneDeadlines && doneDl.length) {
+            html += `<div class="section-label" style="margin-top:16px;"><span>Выполненные (${doneDl.length})</span></div><div class="dl-list">`;
+            doneDl.forEach((dl) => {
+              html += `
+                <article class="dl-card tap" style="opacity:0.65;" data-open-dl="${escapeHtml(dl.id)}">
+                  <div class="dl-card-inner">
+                    <div class="dl-top">
+                      <div class="dl-title" style="text-decoration:line-through;">${escapeHtml(dl.title)}</div>
+                      <span class="badge success">Готово ✓</span>
+                    </div>
+                    <div class="dl-meta-row" style="margin-bottom:0;">
+                      ${dl.subject ? `<span class="badge">${escapeHtml(dl.subject)}</span>` : ''}
+                      <span class="badge tabular">${escapeHtml(formatIsoDueShort(dl.dueDate))}</span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            });
+            html += '</div>';
+          }
+
+          container.innerHTML = html;
+
+          const emptyAdd = $('emptyAddDlBtn');
+          if (emptyAdd) emptyAdd.addEventListener('click', () => openDeadlineEditorSheet(null));
+          const toggleDone = $('toggleDoneDlBtn');
+          if (toggleDone) {
+            toggleDone.addEventListener('click', () => {
+              state.showDoneDeadlines = !state.showDoneDeadlines;
+              renderDiary();
+            });
+          }
+          const flameBtn = $('openFlameColorBtn');
+          if (flameBtn) flameBtn.addEventListener('click', openFlameColorPickerSheet);
+
+          container.querySelectorAll('[data-open-dl]').forEach((card) => {
+            card.addEventListener('click', () => openDeadlineDetailSheet(card.dataset.openDl));
+          });
+          return;
+        }
+
         const list = Array.isArray(state.diary) ? state.diary : [];
 
         if (!list.length) {
@@ -7619,7 +9516,6 @@
         const r = 36;
         const circ = 2 * Math.PI * r;
         const offset = circ - (pct / 100) * circ;
-        const isAtt = state.diarySubTab === 'attendance';
 
         let html = `
           <div class="kpi-card anim-in">
@@ -7643,113 +9539,86 @@
               </div>
             </div>
           </div>
-
         `;
 
-        const dAttBtn = $('segDiaryAttBtn');
-        const dGrBtn = $('segDiaryGradesBtn');
-        if (dAttBtn) dAttBtn.classList.toggle('active', isAtt);
-        if (dGrBtn) dGrBtn.classList.toggle('active', !isAtt);
-        updateSegmentPill('diarySegIndicator', isAtt ? 0 : 1);
+        list.forEach((d, idx) => {
+          const st = perSubjectStats[idx];
+          const entries = getSubjectGradeEntries(d);
+          const subjNums = entries.map((e) => Number(e.value)).filter((n) => !Number.isNaN(n) && n >= 2 && n <= 5);
+          const avgBadge = subjNums.length
+            ? `<span class="badge accent tabular">${(subjNums.reduce((a, b) => a + b, 0) / subjNums.length).toFixed(2)}</span>`
+            : '';
 
-        if (isAtt) {
+          const dots = st.sessions.length
+            ? st.sessions.slice(-8).map((s) => {
+                if (s.status === 'present') return '<span class="att-dot"></span>';
+                if (s.status === 'sick' || s.status === 'excused') return '<span class="att-dot excused"></span>';
+                return '<span class="att-dot miss"></span>';
+              }).join('')
+            : (d.history || []).slice(-8).map((v) => `<span class="att-dot ${v ? '' : 'miss'}"></span>`).join('');
 
-          list.forEach((d, idx) => {
-            const st = perSubjectStats[idx];
-            const dots = st.sessions.length
-              ? st.sessions.slice(-8).map((s) => {
-                  if (s.status === 'present') return '<span class="att-dot"></span>';
-                  if (s.status === 'sick' || s.status === 'excused') return '<span class="att-dot excused"></span>';
-                  return '<span class="att-dot miss"></span>';
-                }).join('')
-              : (d.history || []).slice(-8).map((v) => `<span class="att-dot ${v ? '' : 'miss'}"></span>`).join('');
+          const excTotal = st.sickCount + st.excusedCount;
+          const missNote = st.absentCount > 0 || excTotal > 0 ? ` · пропусков: ${st.absentCount + excTotal}` : '';
 
-            const excTotal = st.sickCount + st.excusedCount;
-            const missNote = st.absentCount > 0 || excTotal > 0
-              ? ` · пропусков: ${st.absentCount + excTotal}`
-              : '';
+          const pillsHtml = entries.length
+            ? `<div class="grades-row" style="margin-top:9px;">${entries.map((e) => `<span class="grade-pill ${getGradePillClass(e)}">${escapeHtml(e.value || e.display)}</span>`).join('')}</div>`
+            : '';
 
-            html += `
-              <div class="diary-card tap anim-in" style="--d:${Math.min(idx * 35, 210)}ms" data-open-diary-att="${idx}">
-                <div class="diary-top">
+          const filledControls = getSubjectControls(d).filter((c) => String(c.value || '').trim().length > 0);
+          const controlsRowHtml = filledControls.length
+            ? `<div class="controls-row">${filledControls.map(formatControlChipHtml).join('')}</div>`
+            : '';
+
+          const noteChip = renderSubjectNoteChipHtml(d.subject);
+
+          html += `
+            <div class="diary-card tap anim-in" style="--d:${Math.min(idx * 35, 210)}ms" data-open-diary-subj="${idx}">
+              <div class="diary-top">
+                <div style="min-width:0;flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span class="diary-name">${escapeHtml(d.subject)}</span>
+                  ${noteChip}
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  ${avgBadge}
                   <span class="diary-pct tabular">${st.pct}%</span>
                 </div>
-                <div class="bar-track">
-                  <div class="bar-fill ${st.pct >= 85 ? 'high' : ''}" style="width:${st.pct}%"></div>
-                </div>
-                <div class="diary-foot">
-                  <span class="tabular">${st.attended} из ${st.total} пар${missNote}</span>
-                  <div class="dots-row" title="Нажмите для деталей">${dots}</div>
-                </div>
               </div>
-            `;
-          });
-        } else {
-          list.forEach((d, idx) => {
-            const entries = getSubjectGradeEntries(d);
-            const pills = entries.length
-              ? entries.map((e) => {
-                  const pillCls = getGradePillClass(e);
-                  return `<span class="grade-pill ${pillCls}">${escapeHtml(e.value || e.display)}</span>`;
-                }).join('')
-              : '<span class="row-sub">Оценок пока нет</span>';
-
-            const filledControls = getSubjectControls(d).filter((c) => String(c.value || '').trim().length > 0);
-            const controlsRowHtml = filledControls.length
-              ? `<div class="controls-row">${filledControls.map(formatControlChipHtml).join('')}</div>`
-              : '';
-
-            const subjNums = entries
-              .map((e) => Number(e.value))
-              .filter((n) => !Number.isNaN(n) && n >= 2 && n <= 5);
-            const avgBadge = subjNums.length
-              ? `<span class="badge accent tabular">${(subjNums.reduce((a, b) => a + b, 0) / subjNums.length).toFixed(2)}</span>`
-              : '';
-
-            html += `
-              <div class="diary-card tap anim-in" style="--d:${Math.min(idx * 35, 210)}ms" data-open-diary-grades="${idx}">
-                <div class="diary-top" style="margin-bottom:8px;">
-                  <span class="diary-name">${escapeHtml(d.subject)}</span>
-                  ${avgBadge}
-                </div>
-                <div class="grades-row">${pills}</div>
-                ${controlsRowHtml}
+              <div class="bar-track">
+                <div class="bar-fill ${st.pct >= 85 ? 'high' : ''}" style="width:${st.pct}%"></div>
               </div>
-            `;
-          });
-        }
+              <div class="diary-foot">
+                <span class="tabular">${st.attended} из ${st.total} пар${missNote}</span>
+                <div class="dots-row" title="Нажмите для деталей">${dots}</div>
+              </div>
+              ${pillsHtml}
+              ${controlsRowHtml}
+            </div>
+          `;
+        });
 
         container.innerHTML = html;
 
-        // Diary bottom bar buttons are bound once below
-
-        container.querySelectorAll('[data-open-diary-att]').forEach((card) => {
+        container.querySelectorAll('[data-open-diary-subj]').forEach((card) => {
           card.addEventListener('click', () => {
-            const d = list[Number(card.dataset.openDiaryAtt)];
-            if (d) openDiaryAttendanceSheet(d);
-          });
-        });
-
-        container.querySelectorAll('[data-open-diary-grades]').forEach((card) => {
-          card.addEventListener('click', () => {
-            const d = list[Number(card.dataset.openDiaryGrades)];
-            if (d) openDiaryGradesSheet(d);
+            const d = list[Number(card.dataset.openDiarySubj)];
+            if (d) openDiarySubjectSheet(d);
           });
         });
       }
 
-      $('segDiaryAttBtn').addEventListener('click', () => {
-        state.diarySubTab = 'attendance';
+      $('segDiaryPerfBtn').addEventListener('click', () => {
+        state.diarySubTab = 'performance';
         saveState();
         renderDiary();
       });
 
-      $('segDiaryGradesBtn').addEventListener('click', () => {
-        state.diarySubTab = 'grades';
+      $('segDiaryDeadlinesBtn').addEventListener('click', () => {
+        state.diarySubTab = 'deadlines';
         saveState();
         renderDiary();
       });
+
+      $('addDeadlineFab').addEventListener('click', () => openDeadlineEditorSheet(null));
 
       /* ===== RENDER TAB 5: SETTINGS ===== */
       function persistPulseSettingsToBridge() {
@@ -7797,7 +9666,10 @@
                 <div class="row-sub">${acc.loggedIn ? escapeHtml((acc.group ? acc.group + ' · ' : '') + (acc.email || 'lk.sut.ru')) : 'Личный кабинет lk.sut.ru'}</div>
               </div>
             </div>
-            <span class="badge ${acc.loggedIn ? 'accent' : ''}">${acc.loggedIn ? 'Активен' : 'Вход'}</span>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              ${state.ivt2612Unlocked ? '<span class="badge accent">ИВТ-2612</span>' : ''}
+              <span class="badge ${acc.loggedIn ? 'accent' : ''}">${acc.loggedIn ? 'Активен' : 'Вход'}</span>
+            </div>
           </div>
 
           <div class="section-label"><span>Автоотметка</span></div>
@@ -7841,6 +9713,17 @@
               </div>
             </div>
 
+            <div class="settings-row tap" id="openCheckIntervalRow">
+              <div>
+                <div class="row-title">Интервал проверки отметки</div>
+                <div class="row-sub">Как часто проверять кнопку во время пары</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="badge accent tabular">${escapeHtml(formatCheckIntervalLabel(state.checkInterval))}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </div>
+
           </div>
 
           <div class="section-label"><span>Дневник и заметки</span></div>
@@ -7867,13 +9750,30 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
             </div>
           </div>
-
-          <div class="section-label"><span>Синхронизация</span></div>
+<div class="section-label"><span>Синхронизация</span></div>
           <div class="settings-group">
             <div class="settings-row tap" id="syncAllRow">
               <div>
                 <div class="row-title">${IS_IOS_BRIDGE ? 'Запустить команду синхронизации' : 'Синхронизировать всё'}</div>
                 <div class="row-sub">${state.scanningSemester && state.scanStatus ? escapeHtml(state.scanStatus) : 'Расписание семестра, дневник, сообщения и файлы'}</div>
+              </div>
+            </div>
+            <div class="settings-row" style="flex-direction:column;align-items:stretch;">
+              <div>
+                <div class="row-title">Частота фонового обновления</div>
+                <div class="row-sub">Как часто обновлять пары, дневник и сообщения днём (07:00–23:00)</div>
+              </div>
+              <div class="chip-group">
+                ${[
+                  { key: '0.5', label: '30 мин (~32×)' },
+                  { key: '1', label: '1 ч (~16×)' },
+                  { key: '2', label: '2 ч (~8×)' },
+                  { key: '4', label: '4 ч (~4×)' },
+                  { key: '8', label: '2×/день' },
+                  { key: '0', label: 'Вручную' }
+                ].map((opt) =>
+                  `<button class="toggle-chip ${String(state.autoUpdateHours || '2') === opt.key ? 'active' : ''}" data-sync-freq="${opt.key}">${opt.label}</button>`
+                ).join('')}
               </div>
             </div>
             ${IS_IOS_BRIDGE ? `
@@ -7902,6 +9802,19 @@
               <button class="seg-btn ${state.themeMode === 'dark' ? 'active' : ''}" data-theme-opt="dark">Тёмная</button>
               <button class="seg-btn ${state.themeMode === 'auto' ? 'active' : ''}" data-theme-opt="auto">Авто</button>
             </div>
+            ${state.ivt2612Unlocked ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="row-title" style="font-size:13px;">Акцент</span>
+                <span class="badge accent">ИВТ-2612</span>
+              </div>
+              <div class="accent-swatches">
+                ${Object.keys(ACCENT_PRESETS).map((k) => `
+                  <button type="button" class="accent-swatch ${(state.accentPreset || 'purple') === k ? 'active' : ''}" data-accent-pick="${k}" title="${ACCENT_PRESETS[k].name}" style="background:${ACCENT_PRESETS[k].light[0]};"></button>
+                `).join('')}
+              </div>
+            </div>
+            ` : ''}
           </div>
 
           ${devSectionHtml}
@@ -7911,9 +9824,23 @@
             <div class="settings-row tap" id="checkUpdatesRow">
               <div>
                 <div class="row-title">Обновления</div>
-                <div class="row-sub tabular">${state.updateInfo && state.updateInfo.hasUpdate ? `Доступна новая версия v${escapeHtml(state.updateInfo.latestVersion)}` : `Текущая версия v${escapeHtml((state.updateInfo && state.updateInfo.currentVersion) || APP_BUILD)}`}</div>
+                <div class="row-sub tabular">${
+                  state.updateInfo && state.updateInfo.hasUpdate
+                    ? ((state.updateInfo.isTestRepo || state.updateInfo.isFallback)
+                        ? `Тестовая сборка v${escapeHtml(state.updateInfo.latestVersion)}`
+                        : `Доступна новая версия v${escapeHtml(state.updateInfo.latestVersion)}`)
+                    : `Текущая версия v${escapeHtml((state.updateInfo && state.updateInfo.currentVersion) || APP_BUILD)}`
+                }</div>
               </div>
-              <span class="badge ${state.updateInfo && state.updateInfo.hasUpdate ? 'accent' : ''}">${state.updateInfo && state.updateInfo.hasUpdate ? 'Обновить' : 'Проверить'}</span>
+              <span class="badge ${
+                state.updateInfo && state.updateInfo.hasUpdate
+                  ? ((state.updateInfo.isTestRepo || state.updateInfo.isFallback) ? 'warn' : 'accent')
+                  : ''
+              }">${
+                state.updateInfo && state.updateInfo.hasUpdate
+                  ? ((state.updateInfo.isTestRepo || state.updateInfo.isFallback) ? 'Тест' : 'Обновить')
+                  : 'Проверить'
+              }</span>
             </div>
             <div class="settings-row tap" id="openWelcomeRow">
               <div>
@@ -7935,6 +9862,7 @@
         $('accountCard').addEventListener('click', openAccountSheet);
         $('openRulesRow').addEventListener('click', openSubjectRulesSheet);
         $('openSubgroupsRow').addEventListener('click', () => openSubgroupsSheet(false));
+        $('openCheckIntervalRow').addEventListener('click', openCheckIntervalWheelSheet);
         $('setAutoSwitch').addEventListener('click', toggleMasterAutoCheck);
         $('setExcusedSwitch').addEventListener('click', () => {
           state.countExcusedAsAttended = !state.countExcusedAsAttended;
@@ -7961,12 +9889,34 @@
           });
         });
 
+        container.querySelectorAll('[data-sync-freq]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.autoUpdateHours = btn.dataset.syncFreq;
+            saveState();
+            if (HAS_BRIDGE && window.AndroidBridge && typeof window.AndroidBridge.saveAutoUpdateHours === 'function') {
+              try { window.AndroidBridge.saveAutoUpdateHours(state.autoUpdateHours); } catch (e) {}
+            }
+            renderSettings();
+            showToast('Частота обновлений сохранена');
+          });
+        });
+
         container.querySelectorAll('[data-theme-opt]').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.themeMode = btn.dataset.themeOpt;
             persistPulseSettingsToBridge();
             applyTheme();
             renderSettings();
+          });
+        });
+
+        container.querySelectorAll('[data-accent-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.accentPreset = btn.dataset.accentPick;
+            saveState();
+            applyTheme();
+            renderSettings();
+            showToast(`Акцент: ${ACCENT_PRESETS[state.accentPreset].name}`);
           });
         });
 
@@ -8059,6 +10009,12 @@
             if (grp) grp.classList.add('unlock-glow');
           } else if (val === EASTER_EGG_PASSWORD) {
             openBigDiscsEasterEggSheet();
+          } else if (val.trim().toUpperCase() === IVT_BONUS_PASSWORD) {
+            state.ivt2612Unlocked = true;
+            saveState();
+            applyTheme();
+            renderSettings();
+            openIvtBonusSheet();
           } else {
             input.classList.add('is-error');
             errEl.textContent = 'Неверный пароль. Проверьте регистр символов.';
@@ -8084,6 +10040,52 @@
           <button class="full-btn secondary" id="closeDiscsEggBtn">Закрыть</button>
         `);
         $('closeDiscsEggBtn').addEventListener('click', closeSheet);
+      }
+
+      function openIvtBonusSheet() {
+        openSheet(`
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 12px;">
+            <div class="hero-emblem" style="width:54px;height:54px;border-radius:18px;margin-bottom:12px;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span class="badge accent" style="margin-bottom:8px;">ИВТ-2612 · Бонус</span>
+            <div class="sheet-title" style="margin-bottom:4px;">Свои люди на пульсе</div>
+            <div class="sheet-sub" style="margin-bottom:0;">Открыты расширенные лимиты и кастомизация</div>
+          </div>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <div class="row-title">Заметки «Весь день»</div>
+                <div class="row-sub">Лимит увеличен с 1 до 2 заметок в шторке</div>
+              </div>
+              <span class="badge accent">×2</span>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="row-title">Длина в шторке</div>
+                <div class="row-sub">До 200 символов вместо 100</div>
+              </div>
+              <span class="badge accent">200</span>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="row-title">Цвета акцента и бейдж</div>
+                <div class="row-sub">Выбор палитры в Настройках и значок ИВТ-2612</div>
+              </div>
+              <span class="badge success">Вкл</span>
+            </div>
+            <div class="settings-row tap" id="ivtFlameColorRow">
+              <div>
+                <div class="row-title">Цвет ультра-огня дедлайнов 🔥</div>
+                <div class="row-sub">Выбор любого цвета пламени в разделе «Дедлайны»</div>
+              </div>
+              <span class="badge accent">Выбрать</span>
+            </div>
+          </div>
+          <button class="full-btn accent" id="closeIvtBonusBtn">Круто</button>
+        `);
+        $('ivtFlameColorRow').addEventListener('click', openFlameColorPickerSheet);
+        $('closeIvtBonusBtn').addEventListener('click', closeSheet);
       }
       function openDeveloperMenuSheet() {
         const logsArr = Array.isArray(state.logs) ? state.logs : [];
@@ -8128,10 +10130,10 @@
           <div class="log-console" id="devLogConsole">${logsHtml}</div>
 
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <button class="full-btn secondary" id="devTestNotifBtn">Проверить уведомление</button>
-            <button class="full-btn secondary" id="devForceSyncBtn">Принудительная синхронизация</button>
-            <button class="full-btn secondary" id="devResetOnboardBtn">Показать приветствие заново</button>
-            <button class="full-btn danger" id="devLockBtn">Скрыть меню разработчика</button>
+            <button class="full-btn secondary" id="devTestNotifBtn">Тест пуша</button>
+            <button class="full-btn secondary" id="devForceSyncBtn">Синхронизация</button>
+            <button class="full-btn secondary" id="devResetOnboardBtn">Приветствие</button>
+            <button class="full-btn danger" id="devLockBtn">Скрыть</button>
           </div>
         `);
 
@@ -8231,9 +10233,9 @@
           <div class="sheet-title">Правила по предметам</div>
           <div class="sheet-sub">Выберите, на каких типах пар отмечаться автоматически</div>
           <div class="preset-row">
-            <button class="pill-btn" id="presetAllOn">Включить все</button>
-            <button class="pill-btn" id="presetLecturesOnly">Только лекции</button>
-            <button class="pill-btn" id="presetAllOff">Выключить все</button>
+            <button class="pill-btn" id="presetAllOn">Все вкл</button>
+            <button class="pill-btn" id="presetLecturesOnly">Лекции</button>
+            <button class="pill-btn" id="presetAllOff">Все выкл</button>
           </div>
           ${cardsHtml}
         `);
@@ -8457,9 +10459,13 @@
         const u = state.updateInfo || {};
         const curVer = u.currentVersion || APP_BUILD;
         const latestVer = u.latestVersion || curVer;
-        const sourceNote = u.isFallback
-          ? `Запасной репозиторий (${u.sourceRepo || 'g1tm4estr0/bonch-autocheck'})`
-          : `Основной репозиторий (${u.sourceRepo || 'daniilxfk62-ctrl/bonch-autocheck'})`;
+        const isTest = !!(u.isTestRepo || u.isFallback);
+        const sourceNote = isTest
+          ? `Тестовый репозиторий (${u.sourceRepo || 'g1tm4estr0/bonch-autocheck'})`
+          : `Основной репозиторий (${u.sourceRepo || 'Daniitl/bonch-autocheck'})`;
+        const testWarnHtml = isTest
+          ? `<div class="beta-notice"><span>⚠️</span><span>Это тестовая сборка из второго репозитория. В ней могут быть нестабильные изменения — устанавливайте, если готовы тестировать обновления раньше основного релиза.</span></div>`
+          : '';
         const notesHtml = u.releaseNotes
           ? `<div style="padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;line-height:1.45;color:var(--text-secondary);white-space:pre-wrap;margin-bottom:14px;max-height:180px;overflow-y:auto;">${escapeHtml(u.releaseNotes)}</div>`
           : '';
@@ -8467,18 +10473,18 @@
         if (u.hasUpdate) {
           openSheet(`
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;">
-              <div class="sheet-title" style="margin-bottom:0;">Доступно обновление</div>
-              <span class="badge accent tabular">v${escapeHtml(latestVer)}</span>
+              <div class="sheet-title" style="margin-bottom:0;">${isTest ? 'Тестовая сборка' : 'Доступно обновление'}</div>
+              <span class="badge ${isTest ? 'warn' : 'accent'} tabular">v${escapeHtml(latestVer)}</span>
             </div>
             <div class="sheet-sub">${escapeHtml(sourceNote)} · текущая v${escapeHtml(curVer)}</div>
+            ${testWarnHtml}
             ${notesHtml}
             <div style="display:flex;flex-direction:column;gap:8px;">
-              <button class="full-btn accent" id="downloadApkBtn">Скачать обновление (APK)</button>
-              <button class="full-btn secondary" id="openReleasePageBtn">Открыть релиз на GitHub</button>
-              <button class="full-btn secondary" id="dismissUpdateBtn">Напомнить позже</button>
+              <button class="full-btn ${isTest ? 'secondary' : 'accent'}" id="downloadApkBtn">${isTest ? 'Скачать тестовый APK' : 'Скачать APK'}</button>
+              <button class="full-btn secondary" id="openReleasePageBtn">GitHub</button>
+              ${isTest ? '' : '<button class="full-btn secondary" id="dismissUpdateBtn">Позже</button>'}
             </div>
           `);
-
           $('downloadApkBtn').addEventListener('click', () => {
             if (HAS_BRIDGE && window.AndroidBridge.downloadAndInstallUpdate) {
               const ok = window.AndroidBridge.downloadAndInstallUpdate(u.apkUrl || '', u.apkName || '', u.releaseUrl || PRIMARY_REPO_URL + '/releases');
@@ -8494,12 +10500,15 @@
             openExternalLink(u.releaseUrl || PRIMARY_REPO_URL + '/releases');
           });
 
-          $('dismissUpdateBtn').addEventListener('click', () => {
-            state.dismissedUpdateVersion = latestVer;
-            saveState();
-            renderToday();
-            closeSheet();
-          });
+          const dismissUpd = $('dismissUpdateBtn');
+          if (dismissUpd) {
+            dismissUpd.addEventListener('click', () => {
+              state.dismissedUpdateVersion = latestVer;
+              saveState();
+              renderToday();
+              closeSheet();
+            });
+          }
         } else {
           openSheet(`
             <div class="sheet-title">Обновления Pulse</div>
@@ -8508,7 +10517,7 @@
               <div class="settings-row">
                 <div>
                   <div class="row-title">Источники проверки</div>
-                  <div class="row-sub">1. daniilxfk62-ctrl/bonch-autocheck<br/>2. g1tm4estr0/bonch-autocheck</div>
+                  <div class="row-sub">1. Daniitl/bonch-autocheck (основной)<br/>2. g1tm4estr0/bonch-autocheck (тестовый)</div>
                 </div>
               </div>
             </div>
@@ -8550,8 +10559,8 @@
 
           <div class="section-label"><span>Поддержать проект ⭐</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-            <button type="button" class="pill-btn" style="flex:1;" data-credits-star="${PRIMARY_REPO_URL}">⭐ Репозиторий 1</button>
-            <button type="button" class="pill-btn" style="flex:1;" data-credits-star="${FALLBACK_REPO_URL}">⭐ Репозиторий 2</button>
+            <button type="button" class="pill-btn" style="flex:1;" data-credits-star="${PRIMARY_REPO_URL}">⭐ Основной (Daniitl)</button>
+            <button type="button" class="pill-btn" style="flex:1;" data-credits-star="${FALLBACK_REPO_URL}">⭐ Тестовый (g1tm4estr0)</button>
           </div>
 
           <button class="full-btn secondary" id="closeCreditsBtn">Готово</button>
@@ -8582,8 +10591,15 @@
       }
 
       function openNotesBackupSheet() {
-        const jsonStr = JSON.stringify(state.dayNotes || {}, null, 2);
-        const totalNotes = Object.values(state.dayNotes || {}).reduce((acc, a) => acc + (Array.isArray(a) ? a.length : 0), 0);
+        const payload = {
+          dayNotes: state.dayNotes || {},
+          subjectNotes: state.subjectNotes || {},
+          deadlines: state.deadlines || []
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const totalNotes = Object.values(state.dayNotes || {}).reduce((acc, a) => acc + (Array.isArray(a) ? a.length : 0), 0)
+          + Object.keys(state.subjectNotes || {}).length
+          + (Array.isArray(state.deadlines) ? state.deadlines.length : 0);
         openSheet(`
           <div class="sheet-title">Резервная копия заметок</div>
           <div class="sheet-sub">Сохранено заметок: ${totalNotes}. Заметки хранятся в памяти приложения и сохраняются при обычных обновлениях.</div>
@@ -8605,12 +10621,27 @@
             showToast('Некорректный формат JSON', 'error');
             return;
           }
-          state.dayNotes = Object.assign({}, state.dayNotes || {}, parsed);
+          if (parsed.dayNotes || parsed.subjectNotes || parsed.deadlines) {
+            if (parsed.dayNotes && typeof parsed.dayNotes === 'object') {
+              state.dayNotes = Object.assign({}, state.dayNotes || {}, parsed.dayNotes);
+            }
+            if (parsed.subjectNotes && typeof parsed.subjectNotes === 'object') {
+              state.subjectNotes = Object.assign({}, state.subjectNotes || {}, parsed.subjectNotes);
+            }
+            if (Array.isArray(parsed.deadlines)) {
+              state.deadlines = parsed.deadlines;
+            }
+          } else {
+            state.dayNotes = Object.assign({}, state.dayNotes || {}, parsed);
+          }
           persistDayNotes();
+          persistSubjectNotes();
+          persistDeadlines();
           renderToday();
           renderSchedule();
+          renderDiary();
           closeSheet();
-          showToast('Заметки восстановлены', 'success');
+          showToast('Заметки и дедлайны восстановлены', 'success');
         });
       }
 
@@ -8628,8 +10659,8 @@
         }
         const onboard = $('onboardOverlay');
         if (onboard && onboard.classList.contains('open')) {
-          if (onboard.classList.contains('show-details')) {
-            onboard.classList.remove('show-details');
+          if (onboard.classList.contains('show-details') || onboard.classList.contains('show-features')) {
+            onboard.classList.remove('show-details', 'show-features');
             return true;
           }
           if (state.onboardingSeen) {
@@ -9038,6 +11069,7 @@
         clearInterval(onboardTimerId);
         const btnStart = $('startAppBtn');
         const btnDetails = $('finishDetailsBtn');
+        const btnFeatures = $('finishFeaturesBtn');
         const setBtns = (disabled, secs) => {
           if (btnStart) {
             btnStart.disabled = disabled;
@@ -9045,9 +11077,11 @@
           }
           if (btnDetails) {
             btnDetails.disabled = disabled;
-            btnDetails.textContent = disabled
-              ? `Всё понятно — перейти в приложение (${secs})`
-              : 'Всё понятно — перейти в приложение';
+            btnDetails.textContent = disabled ? `Перейти (${secs})` : 'Перейти';
+          }
+          if (btnFeatures) {
+            btnFeatures.disabled = disabled;
+            btnFeatures.textContent = disabled ? `Начать (${secs})` : 'Начать';
           }
         };
 
@@ -9074,6 +11108,7 @@
         const creditsHost = $('onboardCreditsGroup');
         if (creditsHost) creditsHost.innerHTML = renderCreditsRowsHtml();
         const overlay = $('onboardOverlay');
+        overlay.classList.remove('show-features');
         overlay.classList.toggle('show-details', !!toDetails);
         overlay.classList.add('open');
         overlay.setAttribute('aria-hidden', 'false');
@@ -9084,7 +11119,7 @@
         clearInterval(onboardTimerId);
         onboardTimerId = null;
         const overlay = $('onboardOverlay');
-        overlay.classList.remove('open', 'show-details');
+        overlay.classList.remove('open', 'show-details', 'show-features');
         overlay.setAttribute('aria-hidden', 'true');
         state.onboardingSeen = true;
         saveState();
@@ -9096,7 +11131,20 @@
         else showToast('Добро пожаловать в Pulse');
       });
 
-      $('openDetailsBtn').addEventListener('click', () => $('onboardOverlay').classList.add('show-details'));
+      $('openFeaturesBtn').addEventListener('click', () => {
+        $('onboardOverlay').classList.remove('show-details');
+        $('onboardOverlay').classList.add('show-features');
+      });
+      $('backFromFeaturesBtn').addEventListener('click', () => $('onboardOverlay').classList.remove('show-features'));
+      $('finishFeaturesBtn').addEventListener('click', () => {
+        closeOnboarding();
+        if (HAS_BRIDGE && !state.account.loggedIn) openAccountSheet();
+      });
+
+      $('openDetailsBtn').addEventListener('click', () => {
+        $('onboardOverlay').classList.remove('show-features');
+        $('onboardOverlay').classList.add('show-details');
+      });
       $('backToWelcomeBtn').addEventListener('click', () => $('onboardOverlay').classList.remove('show-details'));
       $('finishDetailsBtn').addEventListener('click', () => {
         closeOnboarding();

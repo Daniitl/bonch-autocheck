@@ -64,6 +64,7 @@ public class BonchBackgroundDaemon extends Service {
             wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BonchDaemon::ModularWakeLock");
         }
         NotificationHelper.createChannels(this);
+        NotificationHelper.syncAllDayNoteNotifications(this, storage);
         storage.loadLogsFromDisk();
         scheduleManager.loadCachedFromStorage(storage);
     }
@@ -140,6 +141,9 @@ public class BonchBackgroundDaemon extends Service {
 
         if ("refresh_rules".equals(action)) {
             scheduleManager.syncTodayRealStartTimes(storage);
+            if (active && workerThread != null && workerThread.isAlive()) {
+                workerThread.interrupt();
+            }
             flushState();
             return active ? START_STICKY : START_NOT_STICKY;
         }
@@ -549,6 +553,7 @@ public class BonchBackgroundDaemon extends Service {
                     } catch (Exception ignored) {}
 
                     scheduleManager.checkNewDayReset(storage);
+                    NotificationHelper.syncAllDayNoteNotifications(BonchBackgroundDaemon.this, storage);
 
                     if (!apiClient.isAuthenticated()) {
                         storage.addLog("Подключение к lk.sut.ru...");
@@ -614,7 +619,7 @@ public class BonchBackgroundDaemon extends Service {
 
                     long autoUpdInterval = storage.getAutoUpdateIntervalMillis();
                     boolean daytime = isDaytimeSyncWindow();
-                    long effectiveDaySyncMs = autoUpdInterval > 0L ? Math.min(autoUpdInterval, 1800000L) : 0L;
+                    long effectiveDaySyncMs = autoUpdInterval > 0L ? Math.max(autoUpdInterval, 900000L) : 0L;
 
                     if (daytime && !busyCatchingButton && effectiveDaySyncMs > 0L
                         && (System.currentTimeMillis() - lastAutoSyncMillis) >= effectiveDaySyncMs) {
@@ -689,6 +694,16 @@ public class BonchBackgroundDaemon extends Service {
                         if (singleCheckMode) {
                             finishSingleCheckMode(tMarked != null ? tMarked : "ОК");
                             return;
+                        }
+                        if (scheduleManager.lastPollMarkedAny) {
+                            lastAutoSyncMillis = System.currentTimeMillis();
+                            new Thread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    runParallelSecondarySync(login, password, false);
+                                    flushState();
+                                }
+                            }).start();
                         }
                         String markTime = tMarked != null ? tMarked : "ОК";
                         String nextInfo = scheduleManager.findNextLessonBrief(winStart, storage);

@@ -34,6 +34,7 @@ public class SutApiClient {
 
     // Подтверждённые реальные URL разделов ЛК СПбГУТ
     public static final String MESSAGE_IN_URL = BASE_URL + "/project/cabinet/forms/message.php?type=in";
+    public static final String MESSAGE_OUT_URL = BASE_URL + "/project/cabinet/forms/message.php?type=out";
     public static final String MESSAGE_READ_URL = BASE_URL + "/project/cabinet/forms/sendto2.php";
     public static final String MESSAGE_SEND_URL = BASE_URL + "/project/cabinet/forms/message.php";
     public static final String MESSAGE_CREATE_URL = BASE_URL + "/project/cabinet/forms/message_create_stud.php";

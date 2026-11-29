@@ -2,8 +2,11 @@ package ru.sut.bonch;
 
 import android.app.AlarmManager;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -21,7 +24,11 @@ public class NotificationHelper {
     private static final String CHANNEL_ALERT = "bonch_mod_alert_010401";
     public static final int FG_NOTIFICATION_ID = 2015;
     public static final String ACTION_NOTE_REMINDER = "ru.sut.bonch.NOTE_REMINDER";
+    public static final String ACTION_DEADLINE_CHECK = "ru.sut.bonch.DEADLINE_CHECK";
     private static final int NOTE_ALARM_REQ_CODE = 109;
+    private static final int DEADLINE_ALARM_REQ_CODE = 110;
+    private static final int ALLDAY_NOTE_NOTIF_BASE = 2200;
+    private static final int ALLDAY_NOTE_MAX_SLOTS = 2;
 
     public static void createChannels(Context ctx) {
         if (Build.VERSION.SDK_INT >= 26) {
@@ -127,13 +134,85 @@ public class NotificationHelper {
         processNoteAlarms(ctx, storage, true);
     }
 
+    public static void syncAllDayNoteNotifications(Context ctx, AppStorage storage) {
+        try {
+            createChannels(ctx);
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+
+            String todayStr = new SimpleDateFormat("dd.MM.yyyy", Locale.US).format(new Date());
+            JSONObject allNotes = storage.readJson(AppStorage.FILE_DAY_NOTES, "{}");
+            JSONArray todayList = allNotes.optJSONArray(todayStr);
+
+            List<String> activeTexts = new ArrayList<>();
+            if (todayList != null) {
+                for (int i = 0; i < todayList.length() && activeTexts.size() < ALLDAY_NOTE_MAX_SLOTS; i++) {
+                    JSONObject note = todayList.optJSONObject(i);
+                    if (note == null) continue;
+                    if (!"allday".equals(note.optString("timeMode", ""))) continue;
+                    if (!note.optBoolean("notify", true)) continue;
+                    String text = note.optString("text", "").trim();
+                    if (!text.isEmpty()) {
+                        if (text.length() > 200) {
+                            text = text.substring(0, 200);
+                        }
+                        activeTexts.add(text);
+                    }
+                }
+            }
+
+            int pFlags = Build.VERSION.SDK_INT >= 23
+                ? (PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+                : PendingIntent.FLAG_UPDATE_CURRENT;
+            Intent openIntent = new Intent(ctx, MainActivity.class);
+            PendingIntent openPending = PendingIntent.getActivity(ctx, 22, openIntent, pFlags);
+
+            for (int slot = 0; slot < ALLDAY_NOTE_MAX_SLOTS; slot++) {
+                int notifId = ALLDAY_NOTE_NOTIF_BASE + slot;
+                if (slot < activeTexts.size()) {
+                    String body = activeTexts.get(slot);
+                    Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                        ? new Notification.Builder(ctx, CHANNEL_BG)
+                        : new Notification.Builder(ctx);
+                    builder.setContentTitle("📌 Заметка на день")
+                           .setContentText(body)
+                           .setStyle(new Notification.BigTextStyle().bigText(body))
+                           .setSmallIcon(R.drawable.ic_notif_pulse)
+                           .setContentIntent(openPending)
+                           .setOngoing(true)
+                           .setShowWhen(false);
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        builder.setVisibility(Notification.VISIBILITY_PUBLIC);
+                    }
+                    nm.notify(notifId, builder.build());
+                } else {
+                    nm.cancel(notifId);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static long computeNextMidnightMillis() {
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 1);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
     private static void processNoteAlarms(Context ctx, AppStorage storage, boolean fireDue) {
         try {
+            syncAllDayNoteNotifications(ctx, storage);
+
             JSONObject allNotes = storage.readJson(AppStorage.FILE_DAY_NOTES, "{}");
             JSONObject notified = storage.readJson(AppStorage.FILE_NOTE_NOTIFIED, "{}");
+            String todayStr = new SimpleDateFormat("dd.MM.yyyy", Locale.US).format(new Date());
             long now = System.currentTimeMillis();
             long minNextTrigger = Long.MAX_VALUE;
             boolean notifiedChanged = false;
+            boolean hasActiveAllDayToday = false;
 
             Iterator<String> dates = allNotes.keys();
             while (dates.hasNext()) {
@@ -143,10 +222,23 @@ public class NotificationHelper {
                 for (int i = 0; i < list.length(); i++) {
                     JSONObject note = list.optJSONObject(i);
                     if (note == null || !note.optBoolean("notify", false)) continue;
+                    String timeMode = note.optString("timeMode", "morning");
+
+                    if ("allday".equals(timeMode)) {
+                        if (todayStr.equals(dateStr)) {
+                            hasActiveAllDayToday = true;
+                        } else {
+                            long dayStartAt = computeNoteTriggerMillis(dateStr, "allday", "00:01");
+                            if (dayStartAt > now + 15000L && dayStartAt < minNextTrigger) {
+                                minNextTrigger = dayStartAt;
+                            }
+                        }
+                        continue;
+                    }
+
                     String id = note.optString("id", "");
                     if (id.isEmpty() || notified.optBoolean(id, false)) continue;
 
-                    String timeMode = note.optString("timeMode", "morning");
                     String timeStart = note.optString("timeStart", "");
                     String timeEnd = note.optString("timeEnd", "");
                     long triggerAt = computeNoteTriggerMillis(dateStr, timeMode, timeStart);
@@ -166,6 +258,13 @@ public class NotificationHelper {
                     } else if (triggerAt > now + 15000L && triggerAt < minNextTrigger) {
                         minNextTrigger = triggerAt;
                     }
+                }
+            }
+
+            if (hasActiveAllDayToday) {
+                long nextMidnight = computeNextMidnightMillis();
+                if (nextMidnight < minNextTrigger) {
+                    minNextTrigger = nextMidnight;
                 }
             }
 
@@ -222,12 +321,112 @@ public class NotificationHelper {
             }
         } catch (Exception ignored) {}
     }
-
-    private static void cancelNoteAlarm(Context ctx) {
+private static void cancelNoteAlarm(Context ctx) {
         try {
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             if (am != null) {
                 am.cancel(buildNoteAlarmPendingIntent(ctx));
+            }
+        } catch (Exception ignored) {}
+    }
+
+    public static void checkDeadlinesAndReschedule(Context ctx, AppStorage storage) {
+        createChannels(ctx);
+        try {
+            JSONArray deadlines = storage.readJsonArray(AppStorage.FILE_DEADLINES);
+            JSONObject stages = storage.readJson(AppStorage.FILE_DEADLINE_STAGES, "{}");
+            boolean stagesChanged = false;
+            boolean hasActive = false;
+
+            java.util.Calendar todayCal = java.util.Calendar.getInstance();
+            todayCal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+            todayCal.set(java.util.Calendar.MINUTE, 0);
+            todayCal.set(java.util.Calendar.SECOND, 0);
+            todayCal.set(java.util.Calendar.MILLISECOND, 0);
+            long todayMid = todayCal.getTimeInMillis();
+
+            SimpleDateFormat isoFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            isoFmt.setLenient(false);
+
+            for (int i = 0; i < deadlines.length(); i++) {
+                JSONObject dl = deadlines.optJSONObject(i);
+                if (dl == null || dl.optBoolean("done", false)) continue;
+                String id = dl.optString("id", "").trim();
+                String dueStr = dl.optString("dueDate", "").trim();
+                if (id.isEmpty() || dueStr.isEmpty()) continue;
+
+                Date dueDate;
+                try {
+                    dueDate = isoFmt.parse(dueStr);
+                } catch (Exception e) {
+                    continue;
+                }
+                if (dueDate == null) continue;
+
+                hasActive = true;
+                long daysLeft = Math.round((dueDate.getTime() - todayMid) / 86400000.0);
+                String stage;
+                if (daysLeft < 0) stage = "ember";
+                else if (daysLeft == 0) stage = "ultra";
+                else if (daysLeft == 1) stage = "burning";
+                else if (daysLeft <= 7) stage = "melting";
+                else stage = "calm";
+
+                String prevStage = stages.optString(id, "");
+                if (!stage.equals(prevStage)) {
+                    stages.put(id, stage);
+                    stagesChanged = true;
+                    if (!"calm".equals(stage)) {
+                        String title = dl.optString("title", "Дедлайн").trim();
+                        String subj = dl.optString("subject", "").trim();
+                        String body = subj.isEmpty() ? title : (title + " · " + subj);
+                        String notifTitle;
+                        if ("melting".equals(stage)) {
+                            notifTitle = "⏳ До дедлайна " + daysLeft + " дн.";
+                        } else if ("burning".equals(stage)) {
+                            notifTitle = "🔥 Завтра дедлайн (1 день)!";
+                        } else if ("ultra".equals(stage)) {
+                            notifTitle = "🌋 Дедлайн сегодня!";
+                        } else {
+                            notifTitle = "🪨 Дедлайн просрочен";
+                        }
+                        sendAlert(ctx, notifTitle, body);
+                    }
+                }
+            }
+
+            if (stagesChanged) {
+                storage.writeText(AppStorage.FILE_DEADLINE_STAGES, stages.toString());
+            }
+
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent intent = new Intent(ctx.getApplicationContext(), BootReceiver.class);
+            intent.setAction(ACTION_DEADLINE_CHECK);
+            int flags = Build.VERSION.SDK_INT >= 23
+                ? (PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+                : PendingIntent.FLAG_UPDATE_CURRENT;
+            PendingIntent pi = PendingIntent.getBroadcast(ctx.getApplicationContext(), DEADLINE_ALARM_REQ_CODE, intent, flags);
+
+            if (hasActive) {
+                java.util.Calendar nextCheck = java.util.Calendar.getInstance();
+                nextCheck.add(java.util.Calendar.DAY_OF_MONTH, 1);
+                nextCheck.set(java.util.Calendar.HOUR_OF_DAY, 9);
+                nextCheck.set(java.util.Calendar.MINUTE, 0);
+                nextCheck.set(java.util.Calendar.SECOND, 0);
+                nextCheck.set(java.util.Calendar.MILLISECOND, 0);
+                long triggerAt = nextCheck.getTimeInMillis();
+                if (Build.VERSION.SDK_INT >= 23) {
+                    try {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                    } catch (SecurityException se) {
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                    }
+                } else {
+                    am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                }
+            } else {
+                am.cancel(pi);
             }
         } catch (Exception ignored) {}
     }

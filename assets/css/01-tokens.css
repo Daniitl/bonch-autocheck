@@ -1,0 +1,156 @@
+/* Theme tokens, light/dark palettes, base reset, and phone shell */
+
+:root {
+  --bg: #ffffff;
+  --bg-outer: #f2f2f5;
+  --surface: #f7f7f9;
+  --surface-hover: #efeff3;
+  --surface-elevated: #ffffff;
+  --border: rgba(0, 0, 0, 0.075);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --text: #0d0d0f;
+  --text-secondary: #6e6e73;
+  --text-muted: #9a9aa2;
+  --ink: #0d0d0f;
+  --ink-text: #ffffff;
+  --accent: #7c3aed;
+  --accent-soft: rgba(124, 58, 237, 0.10);
+  --accent-ring: rgba(124, 58, 237, 0.25);
+
+  /* Distinct High-Contrast Lesson Type Palette (Light) */
+  --type-lecture: #2563eb;
+  --type-lecture-bar: #2563eb;
+  --type-lecture-soft: rgba(37, 99, 235, 0.11);
+  --type-lecture-ring: rgba(37, 99, 235, 0.28);
+
+  --type-practice: #15803d;
+  --type-practice-bar: #22c55e;
+  --type-practice-soft: rgba(34, 197, 94, 0.13);
+  --type-practice-ring: rgba(34, 197, 94, 0.30);
+
+  --type-lab: #dc2626;
+  --type-lab-bar: #ef4444;
+  --type-lab-soft: rgba(239, 68, 68, 0.11);
+  --type-lab-ring: rgba(239, 68, 68, 0.28);
+
+  --dock-bg: rgba(255, 255, 255, 0.82);
+  --dock-pill: rgba(0, 0, 0, 0.06);
+  --sheet-bg: #ffffff;
+  --backdrop: rgba(0, 0, 0, 0.34);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-dock: 0 10px 34px rgba(0, 0, 0, 0.09);
+  --shadow-frame: 0 26px 76px rgba(0, 0, 0, 0.12);
+
+  /* Apple Spring Curves */
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring-bounce: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --spring-snappy: cubic-bezier(0.2, 0.9, 0.25, 1);
+
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
+}
+
+[data-theme="dark"] {
+  --bg: #08080c;
+  --bg-outer: #020204;
+  --surface: #15151c;
+  --surface-hover: #21212b;
+  --surface-elevated: #1d1d26;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --text: #f5f5f7;
+  --text-secondary: #9a9aa4;
+  --text-muted: #686873;
+  --ink: #f5f5f7;
+  --ink-text: #08080c;
+  --accent: #9d74ff;
+  --accent-soft: rgba(157, 116, 255, 0.18);
+  --accent-ring: rgba(157, 116, 255, 0.38);
+
+  /* Distinct High-Contrast Lesson Type Palette (Dark) */
+  --type-lecture: #60a5fa;
+  --type-lecture-bar: #3b82f6;
+  --type-lecture-soft: rgba(59, 130, 246, 0.16);
+  --type-lecture-ring: rgba(59, 130, 246, 0.34);
+
+  --type-practice: #4ade80;
+  --type-practice-bar: #22c55e;
+  --type-practice-soft: rgba(34, 197, 94, 0.15);
+  --type-practice-ring: rgba(34, 197, 94, 0.34);
+
+  --type-lab: #f87171;
+  --type-lab-bar: #ef4444;
+  --type-lab-soft: rgba(239, 68, 68, 0.15);
+  --type-lab-ring: rgba(239, 68, 68, 0.34);
+
+  --dock-bg: rgba(22, 22, 30, 0.90);
+  --dock-pill: rgba(255, 255, 255, 0.13);
+  --sheet-bg: #13131a;
+  --backdrop: rgba(0, 0, 0, 0.68);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-dock: 0 12px 36px rgba(0, 0, 0, 0.6);
+  --shadow-frame: 0 28px 84px rgba(0, 0, 0, 0.72);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-outer);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.32s var(--spring), color 0.32s var(--spring);
+  user-select: none;
+}
+
+input, textarea, pre, code {
+  user-select: text;
+}
+
+.app-viewport {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background-color 0.32s var(--spring), border-color 0.32s var(--spring);
+}
+
+@media (min-width: 520px) {
+  .phone-shell {
+    max-width: 430px;
+    height: min(860px, 94dvh);
+    border-radius: 38px;
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-frame);
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
